@@ -1,9 +1,12 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Copy, LoaderCircle } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CodeFrame } from '@/components/CodeFrame';
 import { ErrorState } from '@/components/ErrorState';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useCopyIssue } from '@/features/issues/hooks/useCopyIssue';
+import type { Issue } from '@/features/issues/types/issue.types';
 import { Format } from '@/lib/format';
 import { BreadcrumbList } from '../components/BreadcrumbList';
 import { EventDetails } from '../components/EventDetails';
@@ -42,12 +45,15 @@ export function IssueDetailPage() {
 
   return (
     <>
-      <Link
-        to={`/projects/${projectId}/issues`}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> Issues
-      </Link>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <Link
+          to={`/projects/${projectId}/issues`}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" /> Issues
+        </Link>
+        <CopyIssueButton key={issue.id} issue={issue} selectedId={selectedEventId} />
+      </div>
 
       <header className="mb-6 grid gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -168,5 +174,22 @@ function Meta({ label, value, title, mono }: { label: string; value: string; tit
         {value}
       </dd>
     </div>
+  );
+}
+
+function CopyIssueButton({ issue, selectedId }: { issue: Issue; selectedId: string | null }) {
+  const copy = useCopyIssue(issue, selectedId);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      disabled={copy.isPending}
+      onClick={() => copy.mutate()}
+      title="Includes all retained events, user details and request data"
+    >
+      {copy.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Copy className="size-4" />}
+      {copy.isPending ? 'Copying events…' : 'Copy issue as Markdown'}
+    </Button>
   );
 }
