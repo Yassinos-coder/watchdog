@@ -20,6 +20,7 @@ import { PerformanceModule } from './performance/performance.module';
 import { ProjectsModule } from './projects/projects.module';
 import { ReplaysModule } from './replays/replays.module';
 import { PublicConfigModule } from './public-config/public-config.module';
+import { PublicUrlModule } from './public-url/public-url.module';
 import { RetentionModule } from './retention/retention.module';
 import { SourceMapsModule } from './source-maps/source-maps.module';
 import { StaticWebModule } from './static-web/static-web.module';
@@ -40,6 +41,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     ShieldModule.forEnv(ShieldOptionsFactory.fromEnvironment()),
     DatabaseModule,
     MailModule,
+    PublicUrlModule,
     UsersModule,
     AuthModule,
     ProjectsModule,

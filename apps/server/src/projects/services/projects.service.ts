@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { RoleValidator } from '../../auth/validators/role.validator';
 import type { User } from '../../generated/prisma/client';
 import { TokenUtils } from '../../shared/utils/token.utils';
@@ -13,6 +12,7 @@ import { ProjectMapper } from '../mappers/project.mapper';
 import { ProjectRepository } from '../repositories/project.repository';
 import { ProjectKeyService } from './project-key.service';
 import { SlugUtils } from '../utils/slug.utils';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 const PUBLIC_KEY_BYTES = 16;
 const UPLOAD_TOKEN_PREFIX = 'wdt_';
@@ -23,13 +23,14 @@ const DEFAULT_KEY_LABEL = 'Default';
 export class ProjectsService {
   constructor(
     private readonly projectRepository: ProjectRepository,
-    private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
     private readonly projectKeyService: ProjectKeyService,
   ) {}
 
   async list(): Promise<ProjectView[]> {
     const projects = await this.projectRepository.findAll();
-    return projects.map((project) => ProjectMapper.toView(this.appUrl(), project));
+    const appUrl = await this.publicUrl.get();
+    return projects.map((project) => ProjectMapper.toView(appUrl, project));
   }
 
   async get(id: string): Promise<ProjectView> {
@@ -37,7 +38,7 @@ export class ProjectsService {
     if (!project) {
       throw new NotFoundException('Project not found');
     }
-    return ProjectMapper.toView(this.appUrl(), project);
+    return ProjectMapper.toView(await this.publicUrl.get(), project);
   }
 
   async create(user: User, dto: CreateProjectDto): Promise<CreatedProjectView> {
@@ -54,7 +55,7 @@ export class ProjectsService {
       uploadTokenHash: TokenUtils.sha256(uploadToken),
       publicKey: this.createPublicKey(),
     });
-    return { ...ProjectMapper.toView(this.appUrl(), project), uploadToken };
+    return { ...ProjectMapper.toView(await this.publicUrl.get(), project), uploadToken };
   }
 
   async update(user: User, id: string, dto: UpdateProjectDto): Promise<ProjectView> {
@@ -64,7 +65,7 @@ export class ProjectsService {
       name: dto.name?.trim(),
       platform: dto.platform?.trim(),
     });
-    return ProjectMapper.toView(this.appUrl(), project);
+    return ProjectMapper.toView(await this.publicUrl.get(), project);
   }
 
   async remove(user: User, id: string): Promise<void> {
@@ -93,7 +94,7 @@ export class ProjectsService {
       this.createPublicKey(),
       dto.label?.trim() || DEFAULT_KEY_LABEL,
     );
-    return ProjectMapper.toKeyView(this.appUrl(), projectId, key);
+    return ProjectMapper.toKeyView(await this.publicUrl.get(), projectId, key);
   }
 
   async setKeyActive(
@@ -137,9 +138,5 @@ export class ProjectsService {
 
   private createUploadToken(): string {
     return `${UPLOAD_TOKEN_PREFIX}${TokenUtils.generate()}`;
-  }
-
-  private appUrl(): string {
-    return this.configService.getOrThrow<string>('appUrl');
   }
 }

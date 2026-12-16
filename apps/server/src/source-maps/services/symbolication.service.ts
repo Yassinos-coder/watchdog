@@ -27,18 +27,19 @@ export class SymbolicationService {
     if (!release) {
       return frames;
     }
+    const revision = await this.sourceMapRepository.latestUploadAt(release.id);
     const resolved: IngestFrame[] = [];
     for (const frame of frames) {
-      resolved.push(await this.symbolicateFrame(release.id, frame));
+      resolved.push(await this.symbolicateFrame(release.id, revision, frame));
     }
     return resolved;
   }
 
-  private async symbolicateFrame(releaseId: string, frame: IngestFrame): Promise<IngestFrame> {
+  private async symbolicateFrame(releaseId: string, revision: number, frame: IngestFrame): Promise<IngestFrame> {
     if (!frame.filename || frame.lineno === undefined) {
       return frame;
     }
-    const trace = await this.loadTrace(releaseId, frame.filename);
+    const trace = await this.loadTrace(releaseId, revision, frame.filename);
     if (!trace) {
       return frame;
     }
@@ -81,12 +82,12 @@ export class SymbolicationService {
     };
   }
 
-  private async loadTrace(releaseId: string, filename: string): Promise<TraceMap | null> {
+  private async loadTrace(releaseId: string, revision: number, filename: string): Promise<TraceMap | null> {
     const candidates = SourceMapPathUtils.candidates(filename);
     if (candidates.length === 0) {
       return null;
     }
-    const cacheKey = `${releaseId}:${candidates[0]}`;
+    const cacheKey = `${releaseId}:${revision}:${candidates[0]}`;
     const cached = this.cache.get(cacheKey);
     if (cached) {
       return cached;

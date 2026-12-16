@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { FieldRow } from '@/components/FieldRow';
@@ -53,8 +52,7 @@ export function PasswordSection() {
           </FieldRow>
         </div>
         <div className="flex justify-end">
-          <Button type="submit" disabled={!current || !next || next !== confirm || change.isPending}>
-            {change.isPending && <Loader2 className="size-4 animate-spin" />}
+          <Button pending={change.isPending} type="submit" disabled={!current || !next || next !== confirm || change.isPending}>
             Update password
           </Button>
         </div>

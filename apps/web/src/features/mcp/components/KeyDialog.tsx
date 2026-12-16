@@ -1,4 +1,4 @@
-import { Loader2, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { CodeSnippet } from '@/components/CodeSnippet';
@@ -107,8 +107,7 @@ export function KeyDialog({ open, config, editing, onOpenChange }: KeyDialogProp
             </p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={pending || name.trim().length === 0 || permissions.length === 0}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={pending} type="submit" disabled={pending || name.trim().length === 0 || permissions.length === 0}>
               {editing ? 'Save changes' : 'Create key'}
             </Button>
           </DialogFooter>

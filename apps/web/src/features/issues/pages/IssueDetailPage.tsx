@@ -103,8 +103,11 @@ export function IssueDetailPage() {
         <section aria-label="Where it failed" className="mb-8 rounded-lg border border-dashed p-4 text-sm">
           <p className="break-all font-mono">{FrameUtils.location(headline)}</p>
           <p className="mt-1 text-muted-foreground">
-            No source code is available for this frame. Upload source maps for release{' '}
-            <span className="font-mono">{event?.release ?? 'your release'}</span> to see the code around it.
+            No source code is available for this frame. Source maps apply to errors received after they are uploaded:{' '}
+            <Link to={`/projects/${projectId}/source-maps`} className="underline underline-offset-4">
+              check whether release <span className="font-mono">{event?.release ?? '(none reported)'}</span> has its maps
+            </Link>
+            .
           </p>
         </section>
       )}

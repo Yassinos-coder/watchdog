@@ -1,10 +1,14 @@
 import { Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { DocsLink } from '@/components/DocsLink';
 import { ErrorState } from '@/components/ErrorState';
 import { PageHeader } from '@/components/PageHeader';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useCanManage } from '@/features/alerts/hooks/useCanManage';
+import { AddressField } from '../components/AddressField';
+import { useReportAddress } from '../hooks/useSettingsMutations';
 import { useInstance } from '../hooks/useSettingsQueries';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -27,6 +31,8 @@ function Status({ on, children }: { on: boolean; children: ReactNode }) {
 
 export function GeneralPage() {
   const { data: instance, isLoading, error, refetch } = useInstance();
+  const canManage = useCanManage();
+  const reportAddress = useReportAddress();
 
   return (
     <>
@@ -38,12 +44,18 @@ export function GeneralPage() {
           <dl className="divide-y overflow-hidden rounded-xl border bg-card">
             <Row label="Version">{instance.version}</Row>
             <Row label="Address">
-              <span className="font-mono">{instance.appUrl}</span>
-              {!instance.appUrlExplicit && (
-                <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                  Taken from your hosting provider. Set <span className="font-mono">APP_URL</span> to pin it before you add passkeys.
-                </span>
-              )}
+              <AddressField
+                instance={instance}
+                browserOrigin={window.location.origin}
+                canManage={canManage}
+                pending={reportAddress.isPending}
+                onUseCurrent={() =>
+                  reportAddress.mutate(true, {
+                    onSuccess: () => toast.success('Address updated'),
+                    onError: (failure) => toast.error(failure.message),
+                  })
+                }
+              />
             </Row>
             <Row label="Update checks">
               <Status on={instance.updateChecks}>{instance.updateChecks ? 'On' : 'Off'}</Status>

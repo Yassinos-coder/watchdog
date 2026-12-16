@@ -1,9 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { AlertRulesService } from '../../alerts/services/alert-rules.service';
-import { IssueListQueryDto, PageQueryDto, StatsQueryDto } from '../../issues/dto/issue.dto';
+import type { IssueListQueryDto } from '../../issues/dto/issue.dto';
 import { IssuesService } from '../../issues/services/issues.service';
-import { SeriesQueryDto } from '../../performance/dto/performance.dto';
 import { DashboardsService } from '../../performance/services/dashboards.service';
 import { PerformanceQueryService } from '../../performance/services/performance-query.service';
 import { ProjectView } from '../../projects/interfaces/project.interfaces';
@@ -13,6 +11,7 @@ import { McpTool, McpToolDefinition } from '../interfaces/mcp.interfaces';
 import { McpDebugMapper } from '../mappers/mcp-debug.mapper';
 import { McpSetupMapper } from '../mappers/mcp-setup.mapper';
 import { McpArgsValidator as Args, McpToolError } from '../validators/mcp-args.validator';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 const STATUSES = ['UNRESOLVED', 'RESOLVED', 'IGNORED'] as const;
 const SORTS = ['lastSeen', 'firstSeen', 'events'] as const;
@@ -43,7 +42,7 @@ export class McpToolsService {
     private readonly queryService: PerformanceQueryService,
     private readonly dashboardsService: DashboardsService,
     private readonly rulesService: AlertRulesService,
-    private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
   ) {
     this.tools = this.build();
   }
@@ -89,7 +88,7 @@ export class McpToolsService {
   }
 
   private async debugView(issueId: string, eventId?: string): Promise<Record<string, unknown>> {
-    const appUrl = this.configService.getOrThrow<string>('appUrl');
+    const appUrl = await this.publicUrl.get();
     const detail = await this.issuesService.getDetail(issueId);
     const event = eventId ? await this.issuesService.getEvent(eventId) : detail.latestEvent;
     return McpDebugMapper.debug(detail.issue, event, appUrl);
@@ -132,7 +131,7 @@ export class McpToolsService {
             name,
             platform: Args.choice(args, 'platform', PLATFORMS) ?? 'javascript',
           });
-          return McpSetupMapper.setup(created, this.configService.getOrThrow<string>('appUrl'), created.uploadToken);
+          return McpSetupMapper.setup(created, await this.publicUrl.get(), created.uploadToken);
         },
       },
       {
@@ -142,7 +141,7 @@ export class McpToolsService {
         permission: 'projects:manage',
         inputSchema: object({ project }, ['project']),
         run: async (args) =>
-          McpSetupMapper.setup(await this.resolveProject(args), this.configService.getOrThrow<string>('appUrl')),
+          McpSetupMapper.setup(await this.resolveProject(args), await this.publicUrl.get()),
       },
       {
         name: 'rotate_upload_token',
@@ -153,7 +152,7 @@ export class McpToolsService {
         run: async (args) => {
           const target = await this.resolveProject(args);
           const { uploadToken } = await this.projectsService.issueUploadToken(target.id);
-          return McpSetupMapper.setup(target, this.configService.getOrThrow<string>('appUrl'), uploadToken);
+          return McpSetupMapper.setup(target, await this.publicUrl.get(), uploadToken);
         },
       },
       {
@@ -166,12 +165,12 @@ export class McpToolsService {
           const target = await this.resolveProject(args);
           const page = await this.issuesService.list(
             target.id,
-            Object.assign(new IssueListQueryDto(), {
+            {
               status: Args.choice(args, 'status', STATUSES) ?? 'UNRESOLVED',
               sort: 'lastSeen',
               page: 1,
               pageSize: 1,
-            }),
+            },
           );
           const latest = page.items[0];
           if (!latest) {
@@ -196,15 +195,15 @@ export class McpToolsService {
         ),
         run: async (args) => {
           const target = await this.resolveProject(args);
-          const query = Object.assign(new IssueListQueryDto(), {
+          const query: IssueListQueryDto = {
             status: Args.choice(args, 'status', STATUSES),
             q: Args.text(args, 'query'),
             sort: Args.choice(args, 'sort', SORTS),
             page: 1,
             pageSize: Args.limit(args),
-          });
+          };
           const page = await this.issuesService.list(target.id, query);
-          const appUrl = this.configService.getOrThrow<string>('appUrl');
+          const appUrl = await this.publicUrl.get();
           return { total: page.total, issues: page.items.map((issue) => McpDebugMapper.issue(issue, appUrl)) };
         },
       },
@@ -227,7 +226,7 @@ export class McpToolsService {
         run: async (args) => {
           const page = await this.issuesService.listEvents(
             Args.uuid(args, 'issueId'),
-            Object.assign(new PageQueryDto(), { page: 1, pageSize: Args.limit(args) }),
+            { page: 1, pageSize: Args.limit(args) },
           );
           return { total: page.total, events: page.items.map(McpDebugMapper.eventSummary) };
         },
@@ -240,7 +239,7 @@ export class McpToolsService {
         run: async (args) =>
           this.issuesService.getStats(
             (await this.resolveProject(args)).id,
-            Object.assign(new StatsQueryDto(), { range: Args.choice(args, 'range', STATS_RANGES) }),
+            { range: Args.choice(args, 'range', STATS_RANGES) },
           ),
       },
       {
@@ -297,7 +296,7 @@ export class McpToolsService {
         run: async (args) =>
           this.queryService.series(
             (await this.resolveProject(args)).id,
-            Object.assign(new SeriesQueryDto(), {
+            {
               source: Args.requiredChoice(args, 'source', SOURCES),
               name: Args.text(args, 'name'),
               aggregation: Args.choice(args, 'aggregation', AGGREGATIONS),
@@ -306,7 +305,7 @@ export class McpToolsService {
               groupBy: Args.text(args, 'groupBy', 100),
               tagKey: Args.text(args, 'tagKey', 100),
               tagValue: Args.text(args, 'tagValue'),
-            }),
+            },
           ),
       },
       {

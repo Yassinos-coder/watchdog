@@ -13,7 +13,7 @@ All settings are environment variables.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `APP_URL` | detected on Railway, Render, Fly | Public address. Needed for passkeys, invites and OAuth. Set it yourself before moving to a custom domain: see [Moving to a custom domain](railway.md#moving-to-a-custom-domain) |
+| `APP_URL` | detected on Railway, Render, Fly | Public address, used in DSNs, invite links, alerts, passkeys and OAuth. Left unset, it follows the domain an administrator opens the dashboard on. Setting it fixes the address: see [Moving to a custom domain](railway.md#moving-to-a-custom-domain) |
 | `PORT` | `3000` | Port to listen on |
 | `SETUP_TOKEN` | printed in the log | Token needed to create the owner |
 | `TRUST_PROXY` | `false` | Number of proxy hops in front of the app |
@@ -26,7 +26,7 @@ All settings are environment variables.
 
 ## Email
 
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. You can also set these in the app. See [Email and SMTP](alerts/email.md).
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Or `RESEND_API_KEY` with `SMTP_FROM` to send over HTTPS instead. You can also set these in the app. See [Email](alerts/email.md).
 
 ## Sign-in
 

@@ -38,6 +38,24 @@ export class ProjectRepository {
     await this.prisma.project.update({ where: { id }, data: { uploadTokenHash } });
   }
 
+  findUploadError(id: string) {
+    return this.prisma.project.findUnique({
+      where: { id },
+      select: { lastUploadError: true, lastUploadErrorRelease: true, lastUploadErrorAt: true },
+    });
+  }
+
+  async setUploadError(id: string, release: string | null, reason: string | null): Promise<void> {
+    await this.prisma.project.update({
+      where: { id },
+      data: {
+        lastUploadError: reason,
+        lastUploadErrorRelease: reason ? release : null,
+        lastUploadErrorAt: reason ? new Date() : null,
+      },
+    });
+  }
+
   async delete(id: string): Promise<void> {
     await this.prisma.project.delete({ where: { id } });
   }

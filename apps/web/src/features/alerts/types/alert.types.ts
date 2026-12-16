@@ -49,9 +49,12 @@ export interface AlertDelivery {
   createdAt: string;
 }
 
+export type EmailProvider = 'smtp' | 'resend';
+
 export interface SmtpSettings {
   configured: boolean;
   source: 'database' | 'environment' | 'none';
+  provider: EmailProvider;
   host: string | null;
   port: number | null;
   secure: boolean | null;
@@ -61,9 +64,10 @@ export interface SmtpSettings {
 }
 
 export interface SaveSmtpInput {
-  host: string;
-  port: number;
-  secure: boolean;
+  provider: EmailProvider;
+  host?: string;
+  port?: number;
+  secure?: boolean;
   user?: string;
   password?: string;
   from: string;

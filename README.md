@@ -31,7 +31,7 @@ Watchdog catches errors from your web, Node.js, Python and React Native apps, sh
 - **Real code lines**: upload source maps and see the original file, line and surrounding code for every frame
 - **Performance tracing**: transactions, spans, custom metrics (counters, gauges, distributions) and dashboards with p50 and p95
 - **Session replay** with inputs masked by default, linked to the errors that happened during the session
-- **Alerts** to Slack, Discord, Telegram and email, using your own SMTP server, plus signed **webhooks** to your own tools
+- **Alerts** to Slack, Discord, Telegram and email, using your own SMTP server or Resend account, plus signed **webhooks** to your own tools
 - **Set up by your AI assistant**: connect Claude through MCP and say "set up Watchdog in this repo", or ask it to read the latest issue and fix the code behind it
 - **Teams**: invites, owner, admin and member roles, required two-step verification (authenticator app, passkey or emailed code) and sign in with Google or GitHub
 - **SDKs** for browser, React, Node.js and NestJS, Python, and React Native and Expo
@@ -158,10 +158,10 @@ The `release` passed to the SDK and to the CLI must match.
 | --- | --- | --- |
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `WATCHDOG_SECRET_KEY` | yes | 32+ characters; encrypts stored secrets. Keep it stable and back it up |
-| `APP_URL` | recommended | Public URL (also used for passkeys, invites and OAuth). Detected on Railway, Render, Fly and Koyeb |
+| `APP_URL` | no | Public URL (DSNs, passkeys, invites, OAuth). Left unset, it follows the domain you open the dashboard on |
 | `SETUP_TOKEN` | recommended | Guards the first-run setup; generated and logged if unset |
 | `TRUST_PROXY` | no | Number of reverse proxies in front of Watchdog (for accurate client IPs) |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | no | Invite emails, emailed sign-in codes and email alerts |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | no | Invite emails, emailed sign-in codes and email alerts. `RESEND_API_KEY` with `SMTP_FROM` sends over HTTPS instead |
 | `OAUTH_GOOGLE_*`, `OAUTH_GITHUB_*` | no | Sign in with Google or GitHub |
 | `RETENTION_EVENT_DAYS`, `RETENTION_PERFORMANCE_DAYS`, `RETENTION_ROLLUP_DAYS`, `RETENTION_REPLAY_DAYS` | no | How long data is kept (90, 30, 400 and 30 days by default, `0` keeps it forever) |
 | `REDIS_URL` | no | Shared per-project ingest quota counters across several instances |

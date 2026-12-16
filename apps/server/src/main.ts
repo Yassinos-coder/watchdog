@@ -6,6 +6,8 @@ import { WinstonModule } from 'nest-winston';
 import { AppModule } from './app.module';
 import { configureApp } from './bootstrap/configure-app';
 import { LoggerOptionsFactory } from './logging/factories/logger-options.factory';
+import { MailService } from './mail/mail.service';
+import { PublicUrlService } from './public-url/services/public-url.service';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, {
@@ -18,14 +20,20 @@ async function bootstrap(): Promise<void> {
   const port = configService.getOrThrow<number>('port');
   await app.listen(port, '0.0.0.0');
 
-  const logger = new Logger('Bootstrap');
-  const appUrl = configService.getOrThrow<string>('appUrl');
-  logger.log(`Watchdog listening on ${appUrl} (port ${port})`);
-  if (!configService.getOrThrow<boolean>('appUrlExplicit') && !appUrl.startsWith('http://localhost')) {
-    logger.warn(
-      `APP_URL is not set, so ${appUrl} was taken from the hosting provider. If you move Watchdog to another domain, set APP_URL to the new address before adding passkeys.`,
-    );
-  }
+  const { url, source } = await app.get(PublicUrlService).describe();
+  const version = configService.getOrThrow<string>('updates.currentVersion');
+  new Logger('Bootstrap').log({
+    message: `Watchdog ${version} listening on port ${port}, public address ${url} (${source})`,
+    event: 'app.started',
+    version,
+    node: process.version,
+    port,
+    publicUrl: url,
+    publicUrlSource: source,
+    redis: configService.get<string>('redis.url') ? 'configured' : 'not configured',
+    email: (await app.get(MailService).describeTransport()) ?? 'not configured',
+    trustProxy: configService.getOrThrow<number | boolean>('security.trustProxy'),
+  });
 }
 
 void bootstrap();

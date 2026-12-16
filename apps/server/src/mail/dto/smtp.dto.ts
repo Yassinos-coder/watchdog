@@ -1,36 +1,31 @@
-import { IsBoolean, IsEmail, IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { z } from 'zod';
+import { emailSchema } from '../../shared/validation/common.schemas';
 
-export class SaveSmtpDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
-  host!: string;
+const SMTP_ONLY_FIELDS = ['host', 'port', 'secure'] as const;
 
-  @IsInt()
-  @Min(1)
-  @Max(65535)
-  port!: number;
+/** Resend needs no server details, only the API key (sent as `password`) and the sender. */
+export const saveSmtpSchema = z
+  .strictObject({
+    provider: z.enum(['smtp', 'resend']).optional(),
+    host: z.string().max(255).optional(),
+    port: z.number().int().min(1).max(65535).optional(),
+    secure: z.boolean().optional(),
+    user: z.string().max(255).optional(),
+    password: z.string().max(512).optional(),
+    from: z.string().min(1).max(255),
+  })
+  .superRefine((dto, context) => {
+    if (dto.provider === 'resend') {
+      return;
+    }
+    for (const field of SMTP_ONLY_FIELDS) {
+      if (dto[field] === undefined || dto[field] === '') {
+        context.addIssue({ code: 'custom', path: [field], message: 'is required for SMTP' });
+      }
+    }
+  });
 
-  @IsBoolean()
-  secure!: boolean;
+export const sendTestEmailSchema = z.strictObject({ to: emailSchema });
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  user?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(512)
-  password?: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
-  from!: string;
-}
-
-export class SendTestEmailDto {
-  @IsEmail()
-  to!: string;
-}
+export type SaveSmtpDto = z.infer<typeof saveSmtpSchema>;
+export type SendTestEmailDto = z.infer<typeof sendTestEmailSchema>;

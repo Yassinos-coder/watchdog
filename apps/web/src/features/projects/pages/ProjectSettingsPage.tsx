@@ -1,6 +1,5 @@
-import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ErrorState } from '@/components/ErrorState';
 import { FieldRow } from '@/components/FieldRow';
@@ -12,7 +11,6 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProjectKeysSection } from '../components/ProjectKeysSection';
 import { SetupGuide } from '../components/SetupGuide';
-import { SourceMapsSection } from '../components/SourceMapsSection';
 import { PLATFORMS } from '../constants/platforms';
 import { useDeleteProject, useUpdateProject } from '../hooks/useProjectMutations';
 import { useProject } from '../hooks/useProjectQueries';
@@ -82,8 +80,7 @@ export function ProjectSettingsPage() {
             </FieldRow>
           </div>
           <div>
-            <Button type="submit" disabled={!dirty || !name.trim() || update.isPending}>
-              {update.isPending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={update.isPending} type="submit" disabled={!dirty || !name.trim() || update.isPending}>
               Save changes
             </Button>
           </div>
@@ -99,7 +96,17 @@ export function ProjectSettingsPage() {
           <SetupGuide project={project} />
         </section>
         <Separator />
-        <SourceMapsSection project={project} />
+        <section aria-labelledby="maps-heading" className="grid grid-cols-1 gap-3">
+          <h2 id="maps-heading" className="text-lg font-semibold">
+            Source maps
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            See which builds sent their maps, and get the upload command and token.
+          </p>
+          <Button asChild variant="outline" className="justify-self-start">
+            <Link to={`/projects/${project.id}/source-maps`}>Open source maps</Link>
+          </Button>
+        </section>
         <Separator />
 
         <section aria-labelledby="danger-heading" className="grid grid-cols-1 gap-3 rounded-xl border border-destructive/40 p-4">
@@ -118,6 +125,7 @@ export function ProjectSettingsPage() {
               className="sm:max-w-xs"
             />
             <Button
+              pending={remove.isPending}
               variant="destructive"
               disabled={confirmName !== project.name || remove.isPending}
               onClick={() =>
@@ -130,7 +138,6 @@ export function ProjectSettingsPage() {
                 })
               }
             >
-              {remove.isPending && <Loader2 className="size-4 animate-spin" />}
               Delete project
             </Button>
           </div>

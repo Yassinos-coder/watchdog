@@ -30,6 +30,11 @@ class SettingsService extends BaseApiClient {
   getInstance(): Promise<InstanceInfo> {
     return this.get('/settings/instance');
   }
+
+  /** Reports the address this browser is on. `force` also allows going back to a provider address. */
+  reportAddress(force: boolean): Promise<InstanceInfo> {
+    return this.post('/settings/instance/address', { force });
+  }
 }
 
 export const settingsService = new SettingsService();

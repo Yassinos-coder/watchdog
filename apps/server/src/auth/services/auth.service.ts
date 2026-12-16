@@ -3,6 +3,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { MailService } from '../../mail/mail.service';
@@ -26,6 +27,8 @@ const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly userRepository: UserRepository,
     private readonly sessionService: SessionService,
@@ -62,6 +65,7 @@ export class AuthService {
     if (!owner) {
       throw new ConflictException('This instance is already set up');
     }
+    this.logger.log({ message: 'Instance set up, owner account created', event: 'auth.setup.completed', userId: owner.id });
     const session = await this.sessionService.issue(owner.id, true, meta);
     return {
       session,
@@ -73,6 +77,12 @@ export class AuthService {
     const user = await this.userRepository.findByEmail(dto.email);
     if (!user || user.disabledAt) {
       await PasswordUtils.burn(dto.password);
+      this.logger.warn({
+        message: 'Sign-in refused: unknown or disabled account',
+        event: 'auth.login.failed',
+        reason: user ? 'disabled' : 'unknown_account',
+        ip: meta.ip,
+      });
       throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
     if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
@@ -82,7 +92,14 @@ export class AuthService {
       );
     }
     if (!(await PasswordUtils.verify(dto.password, user.passwordHash))) {
-      await this.registerFailure(user.id, user.failedLoginCount + 1);
+      const failures = user.failedLoginCount + 1;
+      await this.registerFailure(user.id, failures);
+      this.logger.warn({
+        message: `Sign-in refused: wrong password (${failures} of ${MAX_FAILED_LOGINS} before lockout)`,
+        event: failures >= MAX_FAILED_LOGINS ? 'auth.login.locked' : 'auth.login.failed',
+        userId: user.id,
+        ip: meta.ip,
+      });
       throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
     await this.userRepository.resetFailedLogins(user.id);

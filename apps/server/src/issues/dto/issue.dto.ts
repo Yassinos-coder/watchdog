@@ -1,56 +1,22 @@
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { z } from 'zod';
+import { paginationShape } from '../../shared/validation/common.schemas';
 
-export class IssueListQueryDto {
-  @IsOptional()
-  @IsIn(['UNRESOLVED', 'RESOLVED', 'IGNORED'])
-  status?: 'UNRESOLVED' | 'RESOLVED' | 'IGNORED';
+const status = z.enum(['UNRESOLVED', 'RESOLVED', 'IGNORED']);
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(200)
-  q?: string;
+export const issueListQuerySchema = z.strictObject({
+  status: status.optional(),
+  q: z.string().max(200).optional(),
+  sort: z.enum(['lastSeen', 'firstSeen', 'events']).optional(),
+  ...paginationShape,
+});
 
-  @IsOptional()
-  @IsIn(['lastSeen', 'firstSeen', 'events'])
-  sort?: 'lastSeen' | 'firstSeen' | 'events';
+export const pageQuerySchema = z.strictObject(paginationShape);
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number;
+export const statsQuerySchema = z.strictObject({ range: z.enum(['24h', '7d', '30d']).optional() });
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize?: number;
-}
+export const updateIssueSchema = z.strictObject({ status });
 
-export class PageQueryDto {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize?: number;
-}
-
-export class StatsQueryDto {
-  @IsOptional()
-  @IsIn(['24h', '7d', '30d'])
-  range?: '24h' | '7d' | '30d';
-}
-
-export class UpdateIssueDto {
-  @IsIn(['UNRESOLVED', 'RESOLVED', 'IGNORED'])
-  status!: 'UNRESOLVED' | 'RESOLVED' | 'IGNORED';
-}
+export type IssueListQueryDto = z.infer<typeof issueListQuerySchema>;
+export type PageQueryDto = z.infer<typeof pageQuerySchema>;
+export type StatsQueryDto = z.infer<typeof statsQuerySchema>;
+export type UpdateIssueDto = z.infer<typeof updateIssueSchema>;

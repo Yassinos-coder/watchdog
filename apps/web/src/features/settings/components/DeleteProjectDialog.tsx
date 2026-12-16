@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -64,8 +63,7 @@ export function DeleteProjectDialog({ project, onClose }: DeleteProjectDialogPro
             <Button type="button" variant="ghost" onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" variant="destructive" disabled={confirmName !== project?.name || remove.isPending}>
-              {remove.isPending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={remove.isPending} type="submit" variant="destructive" disabled={confirmName !== project?.name || remove.isPending}>
               Delete project
             </Button>
           </DialogFooter>

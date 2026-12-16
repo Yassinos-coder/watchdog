@@ -1,17 +1,6 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { z } from 'zod';
+import { paginationShape } from '../../shared/validation/common.schemas';
 
-export class ReplayListQueryDto {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number;
+export const replayListQuerySchema = z.strictObject(paginationShape);
 
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize?: number;
-}
+export type ReplayListQueryDto = z.infer<typeof replayListQuerySchema>;

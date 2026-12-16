@@ -1,76 +1,36 @@
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { z } from 'zod';
+import { paginationShape } from '../../shared/validation/common.schemas';
 import { AGGREGATIONS, MAX_TAG_KEY_LENGTH, RANGE_KEYS, SERIES_SOURCES } from '../constants/performance.constants';
-import type { Aggregation, RangeKey, SeriesSource } from '../interfaces/performance.interfaces';
 
-export class RangeQueryDto {
-  @IsOptional()
-  @IsIn(RANGE_KEYS)
-  range?: RangeKey;
+const name = z.string().max(200).optional();
+const source = z.enum(SERIES_SOURCES).optional();
+const tagKey = z.string().max(MAX_TAG_KEY_LENGTH).optional();
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  environment?: string;
-}
+export const rangeQuerySchema = z.strictObject({
+  range: z.enum(RANGE_KEYS).optional(),
+  environment: z.string().max(100).optional(),
+});
 
-export class SeriesQueryDto extends RangeQueryDto {
-  @IsOptional()
-  @IsIn(SERIES_SOURCES)
-  source?: SeriesSource;
+export const seriesQuerySchema = rangeQuerySchema
+  .extend({
+    source,
+    name,
+    aggregation: z.enum(AGGREGATIONS).optional(),
+    groupBy: tagKey,
+    tagKey,
+    tagValue: z.string().max(200).optional(),
+  })
+  .superRefine((query, context) => {
+    if (query.tagKey !== undefined && query.tagValue === undefined) {
+      context.addIssue({ code: 'custom', path: ['tagValue'], message: 'is required with a tag key' });
+    }
+  });
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(200)
-  name?: string;
+export const tagKeysQuerySchema = z.strictObject({ source, name });
 
-  @IsOptional()
-  @IsIn(AGGREGATIONS)
-  aggregation?: Aggregation;
+export const transactionListQuerySchema = z.strictObject({ name, ...paginationShape });
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(MAX_TAG_KEY_LENGTH)
-  groupBy?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(MAX_TAG_KEY_LENGTH)
-  tagKey?: string;
-
-  @ValidateIf((query: SeriesQueryDto) => query.tagKey !== undefined)
-  @IsString()
-  @MaxLength(200)
-  tagValue?: string;
-}
-
-export class TagKeysQueryDto {
-  @IsOptional()
-  @IsIn(SERIES_SOURCES)
-  source?: SeriesSource;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(200)
-  name?: string;
-}
-
-export class TransactionListQueryDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(200)
-  name?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize?: number;
-}
+export type RangeQueryDto = z.infer<typeof rangeQuerySchema>;
+export type SeriesQueryDto = z.infer<typeof seriesQuerySchema>;
+export type TagKeysQueryDto = z.infer<typeof tagKeysQuerySchema>;
+export type TransactionListQueryDto = z.infer<typeof transactionListQuerySchema>;

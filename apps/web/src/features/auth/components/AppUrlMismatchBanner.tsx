@@ -1,5 +1,6 @@
 import { TriangleAlert, X } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import type { AppUrlMismatch } from '../types/auth.types';
@@ -20,9 +21,21 @@ export function AppUrlMismatchBanner({ mismatch }: AppUrlMismatchBannerProps) {
       <AlertTitle>Passkeys will not work on this address</AlertTitle>
       <AlertDescription>
         <p>
-          Watchdog is open on <strong>{mismatch.host}</strong> but APP_URL is{' '}
-          <strong>{mismatch.configuredUrl}</strong>. Passkeys will fail until APP_URL is set to{' '}
-          <strong>{mismatch.expectedUrl}</strong>.
+          Watchdog is open on <strong>{mismatch.host}</strong> but its address is{' '}
+          <strong>{mismatch.configuredUrl}</strong>.{' '}
+          {mismatch.pinned ? (
+            <>
+              Set <span className="font-mono">APP_URL</span> to <strong>{mismatch.expectedUrl}</strong> and redeploy.
+            </>
+          ) : (
+            <>
+              An administrator can switch it to <strong>{mismatch.expectedUrl}</strong> under{' '}
+              <Link to="/settings/account" className="underline underline-offset-4">
+                Settings, General
+              </Link>
+              .
+            </>
+          )}
         </p>
       </AlertDescription>
       <Button

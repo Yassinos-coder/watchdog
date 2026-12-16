@@ -1,30 +1,13 @@
-import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { z } from 'zod';
+import { requiredText, uniqueSelection } from '../../shared/validation/common.schemas';
 import { MCP_PERMISSION_IDS } from '../constants/mcp.constants';
 
-export class CreateApiKeyDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(80)
-  name!: string;
+export const createApiKeySchema = z.strictObject({
+  name: requiredText(80),
+  permissions: uniqueSelection(MCP_PERMISSION_IDS),
+});
 
-  @IsArray()
-  @ArrayUnique()
-  @ArrayMaxSize(MCP_PERMISSION_IDS.length)
-  @IsIn(MCP_PERMISSION_IDS, { each: true })
-  permissions!: string[];
-}
+export const updateApiKeySchema = createApiKeySchema.partial();
 
-export class UpdateApiKeyDto {
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(80)
-  name?: string;
-
-  @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @ArrayMaxSize(MCP_PERMISSION_IDS.length)
-  @IsIn(MCP_PERMISSION_IDS, { each: true })
-  permissions?: string[];
-}
+export type CreateApiKeyDto = z.infer<typeof createApiKeySchema>;
+export type UpdateApiKeyDto = z.infer<typeof updateApiKeySchema>;

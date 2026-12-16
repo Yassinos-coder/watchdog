@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext } from '../../auth/interfaces/auth.interfaces';
-import { CreateChannelDto, CreateRuleDto, UpdateChannelDto, UpdateRuleDto } from '../dto/alert.dto';
+import { createChannelSchema, type CreateChannelDto, createRuleSchema, type CreateRuleDto, updateChannelSchema, type UpdateChannelDto, updateRuleSchema, type UpdateRuleDto } from '../dto/alert.dto';
 import { ChannelView, DeliveryView, RuleView } from '../interfaces/alert.interfaces';
 import { AlertDeliveryRepository } from '../repositories/alert-delivery.repository';
 import { AlertChannelsService } from '../services/alert-channels.service';
@@ -41,7 +41,7 @@ export class AlertsController {
   }
 
   @Post('alerts/channels')
-  createChannel(@CurrentAuth() auth: AuthContext, @Body() dto: CreateChannelDto): Promise<ChannelView> {
+  createChannel(@CurrentAuth() auth: AuthContext, @Body({ schema: createChannelSchema }) dto: CreateChannelDto): Promise<ChannelView> {
     return this.channelsService.create(auth.user, dto);
   }
 
@@ -58,7 +58,7 @@ export class AlertsController {
   createRule(
     @CurrentAuth() auth: AuthContext,
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Body() dto: CreateRuleDto,
+    @Body({ schema: createRuleSchema }) dto: CreateRuleDto,
   ): Promise<RuleView> {
     return this.rulesService.create(auth.user, projectId, dto);
   }
@@ -67,7 +67,7 @@ export class AlertsController {
   updateChannel(
     @CurrentAuth() auth: AuthContext,
     @Param('channelId', ParseUUIDPipe) channelId: string,
-    @Body() dto: UpdateChannelDto,
+    @Body({ schema: updateChannelSchema }) dto: UpdateChannelDto,
   ): Promise<ChannelView> {
     return this.channelsService.update(auth.user, channelId, dto);
   }
@@ -76,7 +76,7 @@ export class AlertsController {
   updateRule(
     @CurrentAuth() auth: AuthContext,
     @Param('ruleId', ParseUUIDPipe) ruleId: string,
-    @Body() dto: UpdateRuleDto,
+    @Body({ schema: updateRuleSchema }) dto: UpdateRuleDto,
   ): Promise<RuleView> {
     return this.rulesService.update(auth.user, ruleId, dto);
   }

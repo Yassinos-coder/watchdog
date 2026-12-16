@@ -1,7 +1,9 @@
+import type { PublicUrlSource } from '../../public-url/interfaces/public-url.interfaces';
+
 export interface InstanceView {
   version: string;
   appUrl: string;
-  appUrlExplicit: boolean;
+  appUrlSource: PublicUrlSource;
   updateChecks: boolean;
   retention: {
     eventDays: number;

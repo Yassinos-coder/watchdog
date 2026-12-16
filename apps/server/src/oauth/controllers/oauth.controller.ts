@@ -29,8 +29,8 @@ export class OAuthController {
 
   @RateLimit(OAUTH_LIMIT)
   @Get(':provider/start')
-  start(@Param('provider') providerParam: string, @Res() response: Response): void {
-    const { url, state } = this.oauthService.start(OAuthValidator.parseProvider(providerParam));
+  async start(@Param('provider') providerParam: string, @Res() response: Response): Promise<void> {
+    const { url, state } = await this.oauthService.start(OAuthValidator.parseProvider(providerParam));
     response.cookie(OAUTH_STATE_COOKIE, state, {
       httpOnly: true,
       sameSite: 'lax',

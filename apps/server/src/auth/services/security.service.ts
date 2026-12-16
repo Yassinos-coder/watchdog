@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { MailService } from '../../mail/mail.service';
 import { UserRepository } from '../../users/repositories/user.repository';
 import { AppUrlMismatch, AuthContext, SecuritySummary } from '../interfaces/auth.interfaces';
@@ -7,6 +6,7 @@ import { AuthUserMapper } from '../mappers/auth-user.mapper';
 import { PasskeyRepository } from '../repositories/passkey.repository';
 import { RecoveryCodeRepository } from '../repositories/recovery-code.repository';
 import { AppHostValidator } from '../validators/app-host.validator';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 @Injectable()
 export class SecurityService {
@@ -14,11 +14,11 @@ export class SecurityService {
   private readonly reportedHosts = new Set<string>();
 
   constructor(
-    private readonly configService: ConfigService,
     private readonly userRepository: UserRepository,
     private readonly passkeyRepository: PasskeyRepository,
     private readonly recoveryCodeRepository: RecoveryCodeRepository,
     private readonly mailService: MailService,
+    private readonly publicUrl: PublicUrlService,
   ) {}
 
   async getSummary({ user }: AuthContext, requestOrigin: string): Promise<SecuritySummary> {
@@ -37,7 +37,7 @@ export class SecurityService {
       })),
       recoveryCodesRemaining,
       emailCodeAvailable: await this.mailService.isConfigured(),
-      appUrlMismatch: this.detectAppUrlMismatch(requestOrigin),
+      appUrlMismatch: await this.detectAppUrlMismatch(requestOrigin),
     };
   }
 
@@ -71,16 +71,18 @@ export class SecurityService {
     await this.clearRecoveryCodesIfUnprotected(user.id, methods.length);
   }
 
-  private detectAppUrlMismatch(requestOrigin: string): AppUrlMismatch | null {
-    const mismatch = AppHostValidator.findMismatch(
-      requestOrigin,
-      this.configService.getOrThrow<string>('appUrl'),
-    );
-    if (mismatch && !this.reportedHosts.has(mismatch.host)) {
-      this.reportedHosts.add(mismatch.host);
-      this.logger.warn(AppHostValidator.describe(mismatch));
+  private async detectAppUrlMismatch(requestOrigin: string): Promise<AppUrlMismatch | null> {
+    const { url, source } = await this.publicUrl.describe();
+    const mismatch = AppHostValidator.findMismatch(requestOrigin, url);
+    if (!mismatch) {
+      return null;
     }
-    return mismatch;
+    const pinned = source === 'pinned';
+    if (!this.reportedHosts.has(mismatch.host)) {
+      this.reportedHosts.add(mismatch.host);
+      this.logger.warn(AppHostValidator.describe(mismatch, pinned));
+    }
+    return { ...mismatch, pinned };
   }
 
   private assertCanDisable(user: AuthContext['user'], method: string): void {

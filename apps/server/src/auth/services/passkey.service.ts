@@ -16,6 +16,7 @@ import { AuthContext } from '../interfaces/auth.interfaces';
 import { PasskeyRepository } from '../repositories/passkey.repository';
 import { SessionRepository } from '../repositories/session.repository';
 import { AppHostValidator } from '../validators/app-host.validator';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 const DEFAULT_PASSKEY_NAME = 'Passkey';
 
@@ -26,17 +27,18 @@ export class PasskeyService {
     private readonly passkeyRepository: PasskeyRepository,
     private readonly sessionRepository: SessionRepository,
     private readonly userRepository: UserRepository,
+    private readonly publicUrl: PublicUrlService,
   ) {}
 
   async createRegistrationOptions(
     { session, user }: AuthContext,
     requestOrigin: string,
   ): Promise<PublicKeyCredentialCreationOptionsJSON> {
-    this.assertOriginMatchesRpId(requestOrigin);
+    await this.assertOriginMatchesRpId(requestOrigin);
     const existing = await this.passkeyRepository.findByUser(user.id);
     const options = await generateRegistrationOptions({
       rpName: this.configService.getOrThrow<string>('webauthn.rpName'),
-      rpID: this.configService.getOrThrow<string>('webauthn.rpId'),
+      rpID: await this.rpId(),
       userName: user.email,
       userID: new TextEncoder().encode(user.id),
       attestationType: 'none',
@@ -61,8 +63,7 @@ export class PasskeyService {
     const verification = await verifyRegistrationResponse({
       response,
       expectedChallenge: session.webauthnChallenge,
-      expectedOrigin: this.configService.getOrThrow<string[]>('webauthn.origins'),
-      expectedRPID: this.configService.getOrThrow<string>('webauthn.rpId'),
+      ...(await this.expectedParty()),
     }).catch(() => null);
     if (!verification?.verified) {
       throw new BadRequestException('Passkey registration failed');
@@ -88,13 +89,13 @@ export class PasskeyService {
     { session, user }: AuthContext,
     requestOrigin: string,
   ): Promise<PublicKeyCredentialRequestOptionsJSON> {
-    this.assertOriginMatchesRpId(requestOrigin);
+    await this.assertOriginMatchesRpId(requestOrigin);
     const passkeys = await this.passkeyRepository.findByUser(user.id);
     if (passkeys.length === 0) {
       throw new BadRequestException('No passkeys registered');
     }
     const options = await generateAuthenticationOptions({
-      rpID: this.configService.getOrThrow<string>('webauthn.rpId'),
+      rpID: await this.rpId(),
       userVerification: 'preferred',
       allowCredentials: passkeys.map((passkey) => ({
         id: passkey.id,
@@ -119,8 +120,7 @@ export class PasskeyService {
     const verification = await verifyAuthenticationResponse({
       response,
       expectedChallenge: session.webauthnChallenge,
-      expectedOrigin: this.configService.getOrThrow<string[]>('webauthn.origins'),
-      expectedRPID: this.configService.getOrThrow<string>('webauthn.rpId'),
+      ...(await this.expectedParty()),
       credential: {
         id: passkey.id,
         publicKey: new Uint8Array(passkey.publicKey),
@@ -135,7 +135,20 @@ export class PasskeyService {
     return true;
   }
 
-  private assertOriginMatchesRpId(requestOrigin: string): void {
-    AppHostValidator.assertMatches(requestOrigin, this.configService.getOrThrow<string>('appUrl'));
+  private async assertOriginMatchesRpId(requestOrigin: string): Promise<void> {
+    const { url, source } = await this.publicUrl.describe();
+    AppHostValidator.assertMatches(requestOrigin, url, source === 'pinned');
+  }
+
+  private async rpId(): Promise<string> {
+    return new URL(await this.publicUrl.get()).hostname;
+  }
+
+  private async expectedParty(): Promise<{ expectedOrigin: string[]; expectedRPID: string }> {
+    const url = await this.publicUrl.get();
+    return {
+      expectedOrigin: [url, ...this.configService.getOrThrow<string[]>('corsOrigins')],
+      expectedRPID: new URL(url).hostname,
+    };
   }
 }

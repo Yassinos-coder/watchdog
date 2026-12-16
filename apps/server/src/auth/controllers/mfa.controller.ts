@@ -20,7 +20,7 @@ import type {
 import { AllowMfaSetup, AllowPendingMfa } from '../decorators/access.decorators';
 import { CurrentAuth } from '../decorators/current-auth.decorator';
 import { RequestOrigin } from '../decorators/request-origin.decorator';
-import { ConfirmCodeDto, PasskeyResponseDto, VerifyMfaDto } from '../dto/auth.dto';
+import { confirmCodeSchema, type ConfirmCodeDto, passkeyResponseSchema, type PasskeyResponseDto, verifyMfaSchema, type VerifyMfaDto } from '../dto/auth.dto';
 import {
   AuthContext,
   AuthResponse,
@@ -76,7 +76,7 @@ export class MfaController {
   @Post('verify')
   async verify(
     @CurrentAuth() auth: AuthContext,
-    @Body() dto: VerifyMfaDto,
+    @Body({ schema: verifyMfaSchema }) dto: VerifyMfaDto,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponse> {
     const outcome = await this.mfaService.verifyLogin(auth, dto);
@@ -97,7 +97,7 @@ export class MfaController {
   @Post('email/confirm')
   confirmEmail(
     @CurrentAuth() auth: AuthContext,
-    @Body() dto: ConfirmCodeDto,
+    @Body({ schema: confirmCodeSchema }) dto: ConfirmCodeDto,
   ): Promise<EnrollmentResult> {
     return this.mfaService.confirmEmailEnrollment(auth, dto.code);
   }
@@ -114,7 +114,7 @@ export class MfaController {
   @Post('totp/confirm')
   confirmTotp(
     @CurrentAuth() auth: AuthContext,
-    @Body() dto: ConfirmCodeDto,
+    @Body({ schema: confirmCodeSchema }) dto: ConfirmCodeDto,
   ): Promise<EnrollmentResult> {
     return this.mfaService.confirmTotpEnrollment(auth, dto.code);
   }
@@ -134,7 +134,7 @@ export class MfaController {
   @Post('passkey/register/verify')
   passkeyRegistrationVerify(
     @CurrentAuth() auth: AuthContext,
-    @Body() dto: PasskeyResponseDto,
+    @Body({ schema: passkeyResponseSchema }) dto: PasskeyResponseDto,
   ): Promise<EnrollmentResult> {
     return this.mfaService.verifyPasskeyRegistration(
       auth,
@@ -158,7 +158,7 @@ export class MfaController {
   @Post('passkey/authenticate/verify')
   async passkeyAuthenticationVerify(
     @CurrentAuth() auth: AuthContext,
-    @Body() dto: PasskeyResponseDto,
+    @Body({ schema: passkeyResponseSchema }) dto: PasskeyResponseDto,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponse> {
     const outcome = await this.mfaService.verifyPasskeyAuthentication(

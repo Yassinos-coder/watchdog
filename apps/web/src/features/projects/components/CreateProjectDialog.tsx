@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -126,8 +125,7 @@ export function CreateProjectDialog({ open, onOpenChange }: CreateProjectDialogP
               </Select>
             </FieldRow>
             <DialogFooter>
-              <Button type="submit" disabled={!name.trim() || createProject.isPending}>
-                {createProject.isPending && <Loader2 className="size-4 animate-spin" />}
+              <Button pending={createProject.isPending} type="submit" disabled={!name.trim() || createProject.isPending}>
                 Create project
               </Button>
             </DialogFooter>

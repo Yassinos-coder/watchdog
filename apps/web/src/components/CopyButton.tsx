@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const RESET_DELAY_MS = 1_800;
+const STATE = 'col-start-1 row-start-1 transition-[opacity,filter] duration-150 ease-out';
+const HIDDEN = 'opacity-0 blur-[2px]';
 
 interface CopyButtonProps {
   value: string;
@@ -30,7 +32,15 @@ export function CopyButton({ value, label = 'Copy', className }: CopyButtonProps
       aria-label={copied ? 'Copied' : label}
     >
       {copied ? <Check className="size-4 text-moss" /> : <Copy className="size-4" />}
-      <span aria-live="polite">{copied ? 'Copied' : label}</span>
+      {/* Both words share one cell, so the button never changes width. */}
+      <span className="grid" aria-live="polite">
+        <span className={cn(STATE, copied && HIDDEN)} aria-hidden={copied}>
+          {label}
+        </span>
+        <span className={cn(STATE, !copied && HIDDEN)} aria-hidden={!copied}>
+          Copied
+        </span>
+      </span>
     </Button>
   );
 }

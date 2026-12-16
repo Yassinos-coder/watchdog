@@ -11,8 +11,8 @@ The first time you open a new instance you create the owner account. You need th
 Choose one or more:
 
 - **Authenticator app**: scan the QR code with any TOTP app.
-- **Passkey**: use a fingerprint, face, device PIN or hardware key. Passkeys are tied to your server host name, so set `APP_URL` correctly before you create them. If the address changes later, passkeys made on the old one stop working; keep a second method and some recovery codes, then add a new passkey on the new address. If Watchdog is open on a different host than `APP_URL`, the **Security** page shows a warning and adding a passkey fails with a message that names both. See [moving to a custom domain](railway.md#moving-to-a-custom-domain).
-- **Code by email**: needs [SMTP settings](alerts/email.md).
+- **Passkey**: use a fingerprint, face, device PIN or hardware key. Passkeys are tied to your server host name, so create them on the address you will keep. If the address changes later, passkeys made on the old one stop working; keep a second method and some recovery codes, then add a new passkey on the new address. If Watchdog is open on a different host than its public address, the **Security** page shows a warning and adding a passkey fails with a message that names both. See [moving to a custom domain](railway.md#moving-to-a-custom-domain).
+- **Code by email**: needs [email settings](alerts/email.md).
 
 You also get **recovery codes**. Each works once. Store them in a password manager. If you lose them, sign in with a remaining method and make new codes under **Security**.
 

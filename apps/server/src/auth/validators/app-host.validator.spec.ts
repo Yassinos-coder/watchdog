@@ -30,14 +30,20 @@ describe('AppHostValidator', () => {
 
   it('rejects passkey requests on another host and names both values and the fix', () => {
     const attempt = () =>
-      AppHostValidator.assertMatches('https://watchdog.example.com', 'https://old.up.railway.app');
+      AppHostValidator.assertMatches('https://watchdog.example.com', 'https://old.up.railway.app', true);
     expect(attempt).toThrow(BadRequestException);
     expect(attempt).toThrow(
       /old\.up\.railway\.app.*watchdog\.example\.com.*Set APP_URL to https:\/\/watchdog\.example\.com/,
     );
   });
 
+  it('points to the settings page when the address is not pinned by APP_URL', () => {
+    expect(() =>
+      AppHostValidator.assertMatches('https://new.example.com', 'https://old.example.com', false),
+    ).toThrow(/switch the address to https:\/\/new\.example\.com under Settings/);
+  });
+
   it('allows passkey requests on the configured host', () => {
-    expect(() => AppHostValidator.assertMatches('https://example.com', 'https://example.com')).not.toThrow();
+    expect(() => AppHostValidator.assertMatches('https://example.com', 'https://example.com', true)).not.toThrow();
   });
 });

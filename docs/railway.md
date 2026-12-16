@@ -30,16 +30,34 @@ Back up `WATCHDOG_SECRET_KEY`. Stored alert credentials cannot be decrypted with
 
 ## Moving to a custom domain
 
-`APP_URL` is detected from the generated Railway domain until you set it yourself, and Watchdog does not follow a domain change on its own. Passkeys, invite links, OAuth callbacks and every DSN depend on it, so change it in this order:
+Until you set `APP_URL` yourself, Watchdog follows the domain you use. Open the dashboard on your own domain as an administrator and it becomes the address in every DSN, invite link, alert and passkey. Opening the generated Railway domain again does not undo that. **Settings, General** shows the current address and lets you switch it by hand.
 
 1. **Add the domain** to the `Watchdog` service under **Networking, Custom Domain**, and create the DNS record Railway shows you. Wait until Railway reports the domain as active.
-2. **Set `APP_URL`** on the `Watchdog` service to the new origin, for example `https://watchdog.example.com` (no path, no trailing slash), and redeploy. Do this **before** you register any passkey on the new domain.
-3. **Check your recovery codes.** Passkeys are bound to the host they were created on, so passkeys made on the old Railway domain stop working on the new one. Make sure you still have a recovery code, an authenticator app or email codes. Under **Security** you can make new recovery codes.
-4. **Open the new domain** and sign in with another method, then add a new passkey under **Security**. Remove the old ones.
-5. **Update the DSN host in every app** that reports to Watchdog. A DSN contains the host (`https://<key>@watchdog.example.com/<project-id>`), so apps keep sending to the old address until their variable is changed. The variable name depends on your app, for example `WATCHDOG_DSN`, `VITE_WATCHDOG_DSN` or `NEXT_PUBLIC_WATCHDOG_DSN`. Redeploy or rebuild each app, because front-end apps bake the DSN into their bundle.
-6. **Remove the old Railway domain** once nothing uses it anymore.
+2. **Open the new domain** and sign in. On a fresh instance, run the whole setup there.
+3. **Check your sign-in methods.** Passkeys are bound to the host they were created on, so passkeys made on the old domain stop working. Keep a recovery code, an authenticator app or email codes, then add a new passkey under **Security**.
+4. **Update the DSN host in every app** that already reports to Watchdog. A DSN contains the host (`https://<key>@watchdog.example.com/<project-id>`), so apps keep sending to the old address until their variable is changed. Redeploy or rebuild each app, because front-end apps bake the DSN into their bundle.
+5. **Update OAuth callback URLs** at Google or GitHub if you use them.
 
-If you forget step 2, Watchdog tells you. The server logs a warning, the **Security** page and the passkey dialog show a banner naming both addresses, and adding a passkey fails with a message saying which `APP_URL` to set.
+If you prefer a fixed address, set `APP_URL` to the origin (for example `https://watchdog.example.com`, no path, no trailing slash) and redeploy. It then wins over whatever address the dashboard is opened on. A generated provider domain in `APP_URL`, such as `*.up.railway.app`, does not count as fixed.
+
+## Email on Railway
+
+Railway allows outbound SMTP on the Pro plan and above. On other plans a test email ends in a connection timeout: use the [Resend provider](alerts/email.md#send-with-resend), which sends over HTTPS.
+
+## Reading the logs
+
+In production every log line is one JSON object, so Railway's log explorer can filter on it. Useful filters:
+
+| Filter | Shows |
+| --- | --- |
+| `@level:error` | Everything that failed |
+| `@event:mail.send.failed` | Why an email did not leave, with a `hint` |
+| `@event:sourcemaps.upload.rejected` | Refused source map uploads |
+| `@event:auth.login.failed` | Refused sign-ins |
+| `@event:public_url.changed` | When the public address moved |
+| `@requestId:<id>` | Every field of one request |
+
+Set `LOG_LEVEL=debug` to also see startup wiring and health checks.
 
 ## Blocked by the shield (temporary IP ban)
 

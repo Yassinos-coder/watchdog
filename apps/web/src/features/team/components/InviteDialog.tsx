@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { CopyButton } from '@/components/CopyButton';
@@ -100,8 +99,7 @@ export function InviteDialog({ open, onOpenChange, canInviteAdmins }: InviteDial
               </Select>
             </FieldRow>
             <DialogFooter>
-              <Button disabled={!email.trim() || create.isPending} onClick={submit}>
-                {create.isPending && <Loader2 className="size-4 animate-spin" />}
+              <Button pending={create.isPending} disabled={!email.trim() || create.isPending} onClick={submit}>
                 Send invite
               </Button>
             </DialogFooter>

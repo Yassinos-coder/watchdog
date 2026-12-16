@@ -29,3 +29,14 @@ describe('RequestLogUtils.isQuiet', () => {
     expect(RequestLogUtils.isQuiet('/api/projects')).toBe(false);
   });
 });
+
+describe('RequestLogUtils.safeUrl with invite links', () => {
+  it('redacts the token carried in the path', () => {
+    expect(RequestLogUtils.safeUrl('/api/invites/s3cr3t-token')).toBe('/api/invites/[redacted]');
+    expect(RequestLogUtils.safeUrl('/invite/s3cr3t-token')).toBe('/invite/[redacted]');
+  });
+
+  it('leaves the accept route readable', () => {
+    expect(RequestLogUtils.safeUrl('/api/invites/accept')).toBe('/api/invites/accept');
+  });
+});

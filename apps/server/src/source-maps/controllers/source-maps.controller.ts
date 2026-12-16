@@ -11,7 +11,12 @@ import {
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { RateLimit } from 'nestjs-shield';
 import { Public } from '../../auth/decorators/access.decorators';
-import { ReleaseView, UploadedFile, UploadResult } from '../interfaces/source-map.interfaces';
+import {
+  ReleaseOverview,
+  SourceMapFileView,
+  UploadedFile,
+  UploadResult,
+} from '../interfaces/source-map.interfaces';
 import { SourceMapsService } from '../services/source-maps.service';
 
 const MAX_FILES_PER_REQUEST = 50;
@@ -22,8 +27,16 @@ export class SourceMapsController {
   constructor(private readonly sourceMapsService: SourceMapsService) {}
 
   @Get()
-  list(@Param('projectId', ParseUUIDPipe) projectId: string): Promise<ReleaseView[]> {
-    return this.sourceMapsService.listReleases(projectId);
+  list(@Param('projectId', ParseUUIDPipe) projectId: string): Promise<ReleaseOverview> {
+    return this.sourceMapsService.overview(projectId);
+  }
+
+  @Get(':version/files')
+  files(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @Param('version') version: string,
+  ): Promise<SourceMapFileView[]> {
+    return this.sourceMapsService.listFiles(projectId, version);
   }
 
   @Public()

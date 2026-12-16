@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import type { AlertTrigger } from '../../generated/prisma/enums';
 import { ALERT_TRIGGERED, LEVEL_RANK, MAX_ERROR_LENGTH, MINUTE_MS } from '../constants/alert.constants';
@@ -9,6 +8,7 @@ import { AlertDeliveryRepository } from '../repositories/alert-delivery.reposito
 import { AlertRuleRepository, RuleWithChannels } from '../repositories/alert-rule.repository';
 import { SpikeDetector } from '../utils/spike-detector';
 import { AlertChannelsService } from './alert-channels.service';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 @Injectable()
 export class AlertDispatchService {
@@ -19,7 +19,7 @@ export class AlertDispatchService {
     private readonly ruleRepository: AlertRuleRepository,
     private readonly deliveryRepository: AlertDeliveryRepository,
     private readonly channelsService: AlertChannelsService,
-    private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -85,7 +85,7 @@ export class AlertDispatchService {
       trigger,
       reason,
       issue,
-      this.configService.getOrThrow<string>('appUrl'),
+      await this.publicUrl.get(),
       { environment: signal.environment, release: signal.release },
     );
     await this.sendToChannels(rule, message, issue.id);

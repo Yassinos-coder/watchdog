@@ -18,11 +18,13 @@ import type {
   OAuthStart,
 } from '../interfaces/oauth.interfaces';
 import { OAuthProfileService } from './oauth-profile.service';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 @Injectable()
 export class OAuthService {
   constructor(
     private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
     private readonly profileService: OAuthProfileService,
     private readonly userRepository: UserRepository,
     private readonly inviteRepository: InviteRepository,
@@ -35,12 +37,12 @@ export class OAuthService {
       .map((id) => ({ id, label: OAUTH_PROVIDERS[id].label }));
   }
 
-  start(provider: OAuthProviderId): OAuthStart {
+  async start(provider: OAuthProviderId): Promise<OAuthStart> {
     const credentials = this.requireCredentials(provider);
     const state = TokenUtils.generate(24);
     const params = new URLSearchParams({
       client_id: credentials.clientId,
-      redirect_uri: this.redirectUri(provider),
+      redirect_uri: await this.redirectUri(provider),
       response_type: 'code',
       scope: OAUTH_PROVIDERS[provider].scope,
       state,
@@ -54,7 +56,7 @@ export class OAuthService {
       provider,
       credentials,
       code,
-      this.redirectUri(provider),
+      await this.redirectUri(provider),
     );
     if (!profile) {
       return null;
@@ -93,8 +95,8 @@ export class OAuthService {
     return AuthUserMapper.needsMfaSetup(user) ? '/security/setup' : '/';
   }
 
-  private redirectUri(provider: OAuthProviderId): string {
-    const appUrl = this.configService.getOrThrow<string>('appUrl');
+  private async redirectUri(provider: OAuthProviderId): Promise<string> {
+    const appUrl = await this.publicUrl.get();
     const prefix = this.configService.getOrThrow<string>('apiPrefix');
     return `${appUrl}/${prefix}/oauth/${provider}/callback`;
   }

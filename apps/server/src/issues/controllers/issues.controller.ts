@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext } from '../../auth/interfaces/auth.interfaces';
-import { IssueListQueryDto, PageQueryDto, StatsQueryDto, UpdateIssueDto } from '../dto/issue.dto';
+import { issueListQuerySchema, type IssueListQueryDto, pageQuerySchema, type PageQueryDto, statsQuerySchema, type StatsQueryDto, updateIssueSchema, type UpdateIssueDto } from '../dto/issue.dto';
 import {
   EventView,
   IssueDetailView,
@@ -28,7 +28,7 @@ export class IssuesController {
   @Get('projects/:projectId/issues')
   list(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Query() query: IssueListQueryDto,
+    @Query({ schema: issueListQuerySchema }) query: IssueListQueryDto,
   ): Promise<Page<IssueView>> {
     return this.issuesService.list(projectId, query);
   }
@@ -36,7 +36,7 @@ export class IssuesController {
   @Get('projects/:projectId/stats')
   getStats(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Query() query: StatsQueryDto,
+    @Query({ schema: statsQuerySchema }) query: StatsQueryDto,
   ): Promise<ProjectStatsView> {
     return this.issuesService.getStats(projectId, query);
   }
@@ -49,7 +49,7 @@ export class IssuesController {
   @Get('issues/:issueId/events')
   listEvents(
     @Param('issueId', ParseUUIDPipe) issueId: string,
-    @Query() query: PageQueryDto,
+    @Query({ schema: pageQuerySchema }) query: PageQueryDto,
   ): Promise<Page<EventView>> {
     return this.issuesService.listEvents(issueId, query);
   }
@@ -62,7 +62,7 @@ export class IssuesController {
   @Patch('issues/:issueId')
   updateStatus(
     @Param('issueId', ParseUUIDPipe) issueId: string,
-    @Body() dto: UpdateIssueDto,
+    @Body({ schema: updateIssueSchema }) dto: UpdateIssueDto,
   ): Promise<IssueView> {
     return this.issuesService.updateStatus(issueId, dto);
   }

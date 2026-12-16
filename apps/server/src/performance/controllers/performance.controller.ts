@@ -1,5 +1,5 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
-import { RangeQueryDto, SeriesQueryDto, TagKeysQueryDto, TransactionListQueryDto } from '../dto/performance.dto';
+import { rangeQuerySchema, type RangeQueryDto, seriesQuerySchema, type SeriesQueryDto, tagKeysQuerySchema, type TagKeysQueryDto, transactionListQuerySchema, type TransactionListQueryDto } from '../dto/performance.dto';
 import type {
   MetricNameView,
   PerformancePage,
@@ -17,7 +17,7 @@ export class PerformanceController {
   @Get('projects/:projectId/transactions/summary')
   summarize(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Query() query: RangeQueryDto,
+    @Query({ schema: rangeQuerySchema }) query: RangeQueryDto,
   ): Promise<TransactionSummaryRow[]> {
     return this.queryService.summarize(projectId, query.range, query.environment);
   }
@@ -25,7 +25,7 @@ export class PerformanceController {
   @Get('projects/:projectId/transactions')
   list(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Query() query: TransactionListQueryDto,
+    @Query({ schema: transactionListQuerySchema }) query: TransactionListQueryDto,
   ): Promise<PerformancePage<TransactionView>> {
     return this.queryService.listTransactions(projectId, query);
   }
@@ -43,7 +43,7 @@ export class PerformanceController {
   @Get('projects/:projectId/tag-keys')
   tagKeys(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Query() query: TagKeysQueryDto,
+    @Query({ schema: tagKeysQuerySchema }) query: TagKeysQueryDto,
   ): Promise<TagKeyView[]> {
     return this.queryService.tagKeys(projectId, query);
   }
@@ -51,7 +51,7 @@ export class PerformanceController {
   @Get('projects/:projectId/series')
   series(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Query() query: SeriesQueryDto,
+    @Query({ schema: seriesQuerySchema }) query: SeriesQueryDto,
   ): Promise<SeriesView> {
     return this.queryService.series(projectId, query);
   }

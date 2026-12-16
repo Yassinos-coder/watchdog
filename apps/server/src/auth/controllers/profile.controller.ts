@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { CurrentAuth } from '../decorators/current-auth.decorator';
-import { ChangeEmailDto, ChangePasswordDto, UpdateProfileDto } from '../dto/profile.dto';
+import { changeEmailSchema, type ChangeEmailDto, changePasswordSchema, type ChangePasswordDto, updateProfileSchema, type UpdateProfileDto } from '../dto/profile.dto';
 import { AuthContext, AuthUserView, SessionView } from '../interfaces/auth.interfaces';
 import { ProfileService } from '../services/profile.service';
 
@@ -9,19 +9,19 @@ export class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
 
   @Patch('profile')
-  updateName(@CurrentAuth() auth: AuthContext, @Body() dto: UpdateProfileDto): Promise<AuthUserView> {
+  updateName(@CurrentAuth() auth: AuthContext, @Body({ schema: updateProfileSchema }) dto: UpdateProfileDto): Promise<AuthUserView> {
     return this.profileService.updateName(auth.user, dto);
   }
 
   @Post('profile/email')
   @HttpCode(200)
-  changeEmail(@CurrentAuth() auth: AuthContext, @Body() dto: ChangeEmailDto): Promise<AuthUserView> {
+  changeEmail(@CurrentAuth() auth: AuthContext, @Body({ schema: changeEmailSchema }) dto: ChangeEmailDto): Promise<AuthUserView> {
     return this.profileService.changeEmail(auth.user, dto);
   }
 
   @Post('profile/password')
   @HttpCode(204)
-  changePassword(@CurrentAuth() auth: AuthContext, @Body() dto: ChangePasswordDto): Promise<void> {
+  changePassword(@CurrentAuth() auth: AuthContext, @Body({ schema: changePasswordSchema }) dto: ChangePasswordDto): Promise<void> {
     return this.profileService.changePassword(auth.user, auth.session.id, dto);
   }
 

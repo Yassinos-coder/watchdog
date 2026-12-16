@@ -365,7 +365,7 @@ describe('Projects, ingest and issues (e2e)', () => {
         .expect(201);
 
       const releases = await owner.agent.get(`/api/projects/${projectId}/releases`).expect(200);
-      const release = releases.body.find((item: { version: string }) => item.version === '3.0.0');
+      const release = releases.body.releases.find((item: { version: string }) => item.version === '3.0.0');
       expect(response.body.stored).toBe(2);
       expect(release.sourceMapCount).toBe(2);
     });
@@ -373,8 +373,41 @@ describe('Projects, ingest and issues (e2e)', () => {
     it('lists releases with their map counts', async () => {
       const response = await owner.agent.get(`/api/projects/${projectId}/releases`).expect(200);
 
-      const release = response.body.find((item: { version: string }) => item.version === '2.0.0');
-      expect(release).toMatchObject({ version: '2.0.0', sourceMapCount: 1 });
+      const release = response.body.releases.find((item: { version: string }) => item.version === '2.0.0');
+      expect(release).toMatchObject({ version: '2.0.0', status: 'uploaded', sourceMapCount: 1, eventCount: 1 });
+      expect(release.uploadedAt).toEqual(expect.any(String));
+    });
+
+    it('names releases that sent errors without ever sending maps', async () => {
+      const response = await owner.agent.get(`/api/projects/${projectId}/releases`).expect(200);
+
+      const missing = response.body.releases.find((item: { version: string }) => item.version === '9.9.9');
+      expect(missing).toMatchObject({ status: 'missing', sourceMapCount: 0, eventCount: 1 });
+    });
+
+    it('lists the files received for a release', async () => {
+      const response = await owner.agent.get(`/api/projects/${projectId}/releases/2.0.0/files`).expect(200);
+
+      expect(response.body).toEqual([expect.objectContaining({ path: 'index-abc.js' })]);
+    });
+
+    it('shows why the last upload was refused until one succeeds', async () => {
+      await upload('4.0.0', 'wdt_wrong').expect(401);
+      const refused = await owner.agent.get(`/api/projects/${projectId}/releases`).expect(200);
+      // Without a valid token nothing the caller typed is shown in the dashboard.
+      expect(refused.body.lastRejection).toMatchObject({ release: null, reason: 'Invalid upload token' });
+
+      await request(app.getHttpServer())
+        .post(`/api/projects/${projectId}/releases/4.0.0/sourcemaps`)
+        .set('authorization', `Bearer ${uploadToken}`)
+        .attach('files', Buffer.from('{"hello":"world"}'), 'assets/x.js.map')
+        .expect(400);
+      const invalid = await owner.agent.get(`/api/projects/${projectId}/releases`).expect(200);
+      expect(invalid.body.lastRejection).toMatchObject({ release: '4.0.0' });
+
+      await upload('4.0.0', uploadToken).expect(201);
+      const accepted = await owner.agent.get(`/api/projects/${projectId}/releases`).expect(200);
+      expect(accepted.body.lastRejection).toBeNull();
     });
   });
 });

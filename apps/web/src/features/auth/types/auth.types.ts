@@ -44,6 +44,7 @@ export interface AppUrlMismatch {
   host: string;
   configuredUrl: string;
   expectedUrl: string;
+  pinned: boolean;
 }
 
 export interface SecuritySummary {

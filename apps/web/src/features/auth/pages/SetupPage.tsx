@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -68,8 +67,7 @@ export function SetupPage() {
         <FieldRow label="Confirm password" htmlFor="confirmPassword" error={errors.confirmPassword?.message}>
           <PasswordInput id="confirmPassword" autoComplete="new-password" {...register('confirmPassword')} />
         </FieldRow>
-        <Button type="submit" size="lg" disabled={setup.isPending} className="mt-2">
-          {setup.isPending && <Loader2 className="size-4 animate-spin" />}
+        <Button pending={setup.isPending} type="submit" size="lg" disabled={setup.isPending} className="mt-2">
           Create owner account
         </Button>
       </form>

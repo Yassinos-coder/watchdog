@@ -1,35 +1,19 @@
-import { Transform } from 'class-transformer';
-import { IsEmail, IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { z } from 'zod';
+import { emailSchema, requiredText } from '../../shared/validation/common.schemas';
 import { INVITABLE_ROLES } from '../constants/team.constants';
 
-const normalizeEmail = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim().toLowerCase() : value;
+const role = z.enum(INVITABLE_ROLES);
 
-export class CreateInviteDto {
-  @Transform(normalizeEmail)
-  @IsEmail()
-  email!: string;
+export const createInviteSchema = z.strictObject({ email: emailSchema, role });
 
-  @IsIn(INVITABLE_ROLES)
-  role!: 'ADMIN' | 'MEMBER';
-}
+export const acceptInviteSchema = z.strictObject({
+  token: z.string().min(1).max(200),
+  name: requiredText(100),
+  password: z.string(),
+});
 
-export class AcceptInviteDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(200)
-  token!: string;
+export const updateMemberRoleSchema = z.strictObject({ role });
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  name!: string;
-
-  @IsString()
-  password!: string;
-}
-
-export class UpdateMemberRoleDto {
-  @IsIn(INVITABLE_ROLES)
-  role!: 'ADMIN' | 'MEMBER';
-}
+export type CreateInviteDto = z.infer<typeof createInviteSchema>;
+export type AcceptInviteDto = z.infer<typeof acceptInviteSchema>;
+export type UpdateMemberRoleDto = z.infer<typeof updateMemberRoleSchema>;

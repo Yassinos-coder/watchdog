@@ -10,7 +10,8 @@ export interface SessionInfo {
 export interface InstanceInfo {
   version: string;
   appUrl: string;
-  appUrlExplicit: boolean;
+  /** `pinned` means APP_URL is set, so the dashboard never changes the address. */
+  appUrlSource: 'pinned' | 'detected' | 'default';
   updateChecks: boolean;
   retention: {
     eventDays: number;

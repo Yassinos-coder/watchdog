@@ -6,8 +6,13 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from '@/App';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { BrowserChrome } from '@/lib/browserChrome';
+import { StaleBuild } from '@/lib/staleBuild';
 import { queryClient } from '@/lib/queryClient';
 import '@/index.css';
+
+BrowserChrome.init();
+StaleBuild.init();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

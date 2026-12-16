@@ -1,10 +1,10 @@
-# Email and SMTP
+# Email
 
-Watchdog sends email through **your own** mail server, so no third party sees your alerts. The same settings send two-step verification codes.
+Watchdog sends email through **your own** SMTP server, or through your own [Resend](https://resend.com) account over HTTPS. The same settings send two-step verification codes.
 
 ## Add your SMTP settings
 
-Open **Integrations → Email (SMTP)** and fill in:
+Open **Integrations**, then **Email delivery**, choose **SMTP server** and fill in:
 
 | Field | Example | Notes |
 | --- | --- | --- |
@@ -17,6 +17,16 @@ Open **Integrations → Email (SMTP)** and fill in:
 Select **Save**, then **Send test email** to confirm it works.
 
 Settings saved here override the `SMTP_*` environment variables. Choose **Use environment settings** to go back to them.
+
+## Send with Resend
+
+Use this where outbound SMTP is blocked, for example on Railway below the Pro plan.
+
+1. In Resend, verify your sending domain and create an API key with sending access.
+2. In Watchdog, open **Integrations**, then **Email delivery**, and choose **Resend API**.
+3. Enter the key and a From address on the verified domain, **Save**, then **Send test email**.
+
+The same can be set with `RESEND_API_KEY` and `SMTP_FROM`. Resend receives the content of the messages it sends.
 
 ## Add an email channel
 
@@ -32,5 +42,6 @@ Settings saved here override the `SMTP_*` environment variables. Choose **Use en
 ## Troubleshooting
 
 - **Could not send email: Invalid login**: wrong username or password, or the provider needs an app password.
-- **Connection timeout**: the port is blocked by your host. Some cloud providers block port 25 and 465; try 587.
+- **Connection timeout**: your host blocks outbound SMTP. Try port 587, or [send with Resend](#send-with-resend).
+- **Server logs**: search for `mail.send.failed`. The line carries the error code, the SMTP response and a hint.
 - **Mail lands in spam**: use a From address on a domain with SPF and DKIM set up for your provider.

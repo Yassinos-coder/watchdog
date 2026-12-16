@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext } from '../../auth/interfaces/auth.interfaces';
-import { CreateWebhookDto, UpdateWebhookDto } from '../dto/webhook.dto';
+import { createWebhookSchema, type CreateWebhookDto, updateWebhookSchema, type UpdateWebhookDto } from '../dto/webhook.dto';
 import {
   CreatedWebhookView,
   WebhookConfigView,
@@ -30,7 +30,7 @@ export class WebhooksController {
   }
 
   @Post()
-  create(@CurrentAuth() auth: AuthContext, @Body() dto: CreateWebhookDto): Promise<CreatedWebhookView> {
+  create(@CurrentAuth() auth: AuthContext, @Body({ schema: createWebhookSchema }) dto: CreateWebhookDto): Promise<CreatedWebhookView> {
     return this.webhooksService.create(auth.user, dto);
   }
 
@@ -56,7 +56,7 @@ export class WebhooksController {
   update(
     @CurrentAuth() auth: AuthContext,
     @Param('webhookId', ParseUUIDPipe) webhookId: string,
-    @Body() dto: UpdateWebhookDto,
+    @Body({ schema: updateWebhookSchema }) dto: UpdateWebhookDto,
   ): Promise<WebhookView> {
     return this.webhooksService.update(auth.user, webhookId, dto);
   }

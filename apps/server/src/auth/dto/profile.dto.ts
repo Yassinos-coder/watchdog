@@ -1,29 +1,18 @@
-import { Transform } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { z } from 'zod';
+import { emailSchema, requiredText } from '../../shared/validation/common.schemas';
 
-export class UpdateProfileDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  name!: string;
-}
+export const updateProfileSchema = z.strictObject({ name: requiredText(100) });
 
-export class ChangeEmailDto {
-  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
-  @IsEmail()
-  email!: string;
+export const changeEmailSchema = z.strictObject({
+  email: emailSchema,
+  currentPassword: z.string().min(1),
+});
 
-  @IsString()
-  @IsNotEmpty()
-  currentPassword!: string;
-}
+export const changePasswordSchema = z.strictObject({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(1),
+});
 
-export class ChangePasswordDto {
-  @IsString()
-  @IsNotEmpty()
-  currentPassword!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  newPassword!: string;
-}
+export type UpdateProfileDto = z.infer<typeof updateProfileSchema>;
+export type ChangeEmailDto = z.infer<typeof changeEmailSchema>;
+export type ChangePasswordDto = z.infer<typeof changePasswordSchema>;

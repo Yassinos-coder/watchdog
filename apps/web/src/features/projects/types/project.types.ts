@@ -21,10 +21,25 @@ export interface CreatedProject extends Project {
 }
 
 export interface Release {
-  id: string;
   version: string;
-  createdAt: string;
+  /** `missing`: errors arrived naming this release, but no source maps did. */
+  status: 'uploaded' | 'missing';
   sourceMapCount: number;
+  totalBytes: number;
+  uploadedAt: string | null;
+  eventCount: number;
+  lastEventAt: string | null;
+}
+
+export interface ReleaseOverview {
+  releases: Release[];
+  lastRejection: { release: string | null; reason: string; at: string } | null;
+}
+
+export interface SourceMapFile {
+  path: string;
+  size: number;
+  uploadedAt: string;
 }
 
 export interface CreateProjectInput {

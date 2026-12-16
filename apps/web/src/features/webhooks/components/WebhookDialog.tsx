@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { FieldRow } from '@/components/FieldRow';
@@ -109,8 +108,7 @@ export function WebhookDialog({ open, events, editing, onOpenChange, onCreated }
             ))}
           </fieldset>
           <DialogFooter>
-            <Button type="submit" disabled={pending || !name.trim() || !url.trim() || selected.length === 0}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={pending} type="submit" disabled={pending || !name.trim() || !url.trim() || selected.length === 0}>
               {editing ? 'Save changes' : 'Add webhook'}
             </Button>
           </DialogFooter>

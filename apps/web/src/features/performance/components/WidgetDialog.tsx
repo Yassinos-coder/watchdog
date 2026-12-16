@@ -1,4 +1,4 @@
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { FieldRow } from '@/components/FieldRow';
@@ -332,8 +332,7 @@ export function WidgetDialog({ projectId, dashboardId, open, onOpenChange }: Wid
                 <ArrowLeft className="size-4" />
                 Back to cards
               </Button>
-              <Button type="submit" disabled={!valid || addWidget.isPending}>
-                {addWidget.isPending && <Loader2 className="size-4 animate-spin" />}
+              <Button pending={addWidget.isPending} type="submit" disabled={!valid || addWidget.isPending}>
                 Add widget
               </Button>
             </DialogFooter>

@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext } from '../../auth/interfaces/auth.interfaces';
-import { CreateDashboardDto, UpdateLayoutDto, WidgetInput } from '../dto/dashboard.dto';
+import { createDashboardSchema, type CreateDashboardDto, updateLayoutSchema, type UpdateLayoutDto, createWidgetSchema, type WidgetInput } from '../dto/dashboard.dto';
 import type { DashboardView, WidgetView } from '../interfaces/performance.interfaces';
 import { DashboardsService } from '../services/dashboards.service';
 
@@ -18,7 +18,7 @@ export class DashboardsController {
   create(
     @CurrentAuth() auth: AuthContext,
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Body() dto: CreateDashboardDto,
+    @Body({ schema: createDashboardSchema }) dto: CreateDashboardDto,
   ): Promise<DashboardView> {
     return this.dashboardsService.create(auth.user, projectId, dto);
   }
@@ -27,7 +27,7 @@ export class DashboardsController {
   addWidget(
     @CurrentAuth() auth: AuthContext,
     @Param('dashboardId', ParseUUIDPipe) dashboardId: string,
-    @Body() dto: WidgetInput,
+    @Body({ schema: createWidgetSchema }) dto: WidgetInput,
   ): Promise<WidgetView> {
     return this.dashboardsService.addWidget(auth.user, dashboardId, dto);
   }
@@ -36,7 +36,7 @@ export class DashboardsController {
   rename(
     @CurrentAuth() auth: AuthContext,
     @Param('dashboardId', ParseUUIDPipe) dashboardId: string,
-    @Body() dto: CreateDashboardDto,
+    @Body({ schema: createDashboardSchema }) dto: CreateDashboardDto,
   ): Promise<DashboardView> {
     return this.dashboardsService.rename(auth.user, dashboardId, dto);
   }
@@ -46,7 +46,7 @@ export class DashboardsController {
   updateLayout(
     @CurrentAuth() auth: AuthContext,
     @Param('dashboardId', ParseUUIDPipe) dashboardId: string,
-    @Body() dto: UpdateLayoutDto,
+    @Body({ schema: updateLayoutSchema }) dto: UpdateLayoutDto,
   ): Promise<void> {
     return this.dashboardsService.updateLayout(auth.user, dashboardId, dto);
   }

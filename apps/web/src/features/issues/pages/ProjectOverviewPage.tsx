@@ -112,7 +112,7 @@ export function ProjectOverviewPage() {
                       />
                     }
                   />
-                  <Area dataKey="count" type="monotone" stroke="var(--color-count)" strokeWidth={2} fill="url(#fillEvents)" />
+                  <Area dataKey="count" type="monotone" stroke="var(--color-count)" strokeWidth={2} fill="url(#fillEvents)" isAnimationActive={false} />
                 </AreaChart>
               </ChartContainer>
             )}

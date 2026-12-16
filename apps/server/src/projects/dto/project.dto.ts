@@ -1,38 +1,19 @@
-import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { z } from 'zod';
+import { requiredText } from '../../shared/validation/common.schemas';
 
-export class CreateProjectDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(80)
-  name!: string;
+export const createProjectSchema = z.strictObject({
+  name: requiredText(80),
+  platform: z.string().max(40).optional(),
+});
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  platform?: string;
-}
+export const updateProjectSchema = createProjectSchema.partial();
 
-export class UpdateProjectDto {
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(80)
-  name?: string;
+/** `prefault` accepts a request sent without any body. */
+export const createKeySchema = z.strictObject({ label: z.string().max(60).optional() }).prefault({});
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  platform?: string;
-}
+export const updateKeySchema = z.strictObject({ active: z.boolean() });
 
-export class CreateKeyDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(60)
-  label?: string;
-}
-
-export class UpdateKeyDto {
-  @IsBoolean()
-  active!: boolean;
-}
+export type CreateProjectDto = z.infer<typeof createProjectSchema>;
+export type UpdateProjectDto = z.infer<typeof updateProjectSchema>;
+export type CreateKeyDto = z.infer<typeof createKeySchema>;
+export type UpdateKeyDto = z.infer<typeof updateKeySchema>;

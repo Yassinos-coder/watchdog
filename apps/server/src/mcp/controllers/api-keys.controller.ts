@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext } from '../../auth/interfaces/auth.interfaces';
-import { CreateApiKeyDto, UpdateApiKeyDto } from '../dto/api-key.dto';
+import { createApiKeySchema, type CreateApiKeyDto, updateApiKeySchema, type UpdateApiKeyDto } from '../dto/api-key.dto';
 import { ApiKeyView, CreatedApiKeyView, McpConfigView } from '../interfaces/mcp.interfaces';
 import { ApiKeysService } from '../services/api-keys.service';
 
@@ -10,7 +10,7 @@ export class ApiKeysController {
   constructor(private readonly keysService: ApiKeysService) {}
 
   @Get('config')
-  config(): McpConfigView {
+  config(): Promise<McpConfigView> {
     return this.keysService.getConfig();
   }
 
@@ -20,7 +20,7 @@ export class ApiKeysController {
   }
 
   @Post('keys')
-  create(@CurrentAuth() auth: AuthContext, @Body() dto: CreateApiKeyDto): Promise<CreatedApiKeyView> {
+  create(@CurrentAuth() auth: AuthContext, @Body({ schema: createApiKeySchema }) dto: CreateApiKeyDto): Promise<CreatedApiKeyView> {
     return this.keysService.create(auth.user, dto);
   }
 
@@ -28,7 +28,7 @@ export class ApiKeysController {
   update(
     @CurrentAuth() auth: AuthContext,
     @Param('keyId', ParseUUIDPipe) keyId: string,
-    @Body() dto: UpdateApiKeyDto,
+    @Body({ schema: updateApiKeySchema }) dto: UpdateApiKeyDto,
   ): Promise<ApiKeyView> {
     return this.keysService.update(auth.user, keyId, dto);
   }

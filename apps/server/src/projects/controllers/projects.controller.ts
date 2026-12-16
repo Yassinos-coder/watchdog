@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext } from '../../auth/interfaces/auth.interfaces';
-import { CreateKeyDto, CreateProjectDto, UpdateKeyDto, UpdateProjectDto } from '../dto/project.dto';
+import { createKeySchema, type CreateKeyDto, createProjectSchema, type CreateProjectDto, updateKeySchema, type UpdateKeyDto, updateProjectSchema, type UpdateProjectDto } from '../dto/project.dto';
 import {
   CreatedProjectView,
   ProjectKeyView,
@@ -34,7 +34,7 @@ export class ProjectsController {
   }
 
   @Post()
-  create(@CurrentAuth() auth: AuthContext, @Body() dto: CreateProjectDto): Promise<CreatedProjectView> {
+  create(@CurrentAuth() auth: AuthContext, @Body({ schema: createProjectSchema }) dto: CreateProjectDto): Promise<CreatedProjectView> {
     return this.projectsService.create(auth.user, dto);
   }
 
@@ -51,7 +51,7 @@ export class ProjectsController {
   addKey(
     @CurrentAuth() auth: AuthContext,
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Body() dto: CreateKeyDto,
+    @Body({ schema: createKeySchema }) dto: CreateKeyDto,
   ): Promise<ProjectKeyView> {
     return this.projectsService.addKey(auth.user, projectId, dto);
   }
@@ -60,7 +60,7 @@ export class ProjectsController {
   update(
     @CurrentAuth() auth: AuthContext,
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Body() dto: UpdateProjectDto,
+    @Body({ schema: updateProjectSchema }) dto: UpdateProjectDto,
   ): Promise<ProjectView> {
     return this.projectsService.update(auth.user, projectId, dto);
   }
@@ -71,7 +71,7 @@ export class ProjectsController {
     @CurrentAuth() auth: AuthContext,
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Param('keyId', ParseUUIDPipe) keyId: string,
-    @Body() dto: UpdateKeyDto,
+    @Body({ schema: updateKeySchema }) dto: UpdateKeyDto,
   ): Promise<void> {
     return this.projectsService.setKeyActive(auth.user, projectId, keyId, dto.active);
   }

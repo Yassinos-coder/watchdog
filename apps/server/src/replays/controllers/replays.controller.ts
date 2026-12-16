@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Query } from '@nestjs/common';
-import { ReplayListQueryDto } from '../dto/replay.dto';
+import { replayListQuerySchema, type ReplayListQueryDto } from '../dto/replay.dto';
 import type { ReplayEventsView, ReplayPage, ReplayView } from '../interfaces/replay.interfaces';
 import { ReplaysService } from '../services/replays.service';
 
@@ -10,7 +10,7 @@ export class ReplaysController {
   @Get('projects/:projectId/replays')
   list(
     @Param('projectId', ParseUUIDPipe) projectId: string,
-    @Query() query: ReplayListQueryDto,
+    @Query({ schema: replayListQuerySchema }) query: ReplayListQueryDto,
   ): Promise<ReplayPage> {
     return this.replaysService.list(projectId, query);
   }

@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -455,8 +454,7 @@ export function RuleDialog({ projectId, rule, open, onOpenChange }: RuleDialogPr
           <DocsLink path="alerts/overview#triggers">How alert rules work</DocsLink>
 
           <DialogFooter>
-            <Button type="submit" disabled={pending || channelIds.length === 0 || !metricValid}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={pending} type="submit" disabled={pending || channelIds.length === 0 || !metricValid}>
               {rule ? 'Save rule' : 'Create rule'}
             </Button>
           </DialogFooter>

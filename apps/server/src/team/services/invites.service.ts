@@ -1,5 +1,4 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { AuthUserMapper } from '../../auth/mappers/auth-user.mapper';
 import { AuthOutcome, SessionMeta } from '../../auth/interfaces/auth.interfaces';
 import { SessionService } from '../../auth/services/session.service';
@@ -16,6 +15,7 @@ import type { CreatedInviteView, InvitePreview, InviteView } from '../interfaces
 import { TeamMapper } from '../mappers/team.mapper';
 import { InviteRepository } from '../repositories/invite.repository';
 import { TeamValidator } from '../validators/team.validator';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 const INVALID_INVITE_MESSAGE = 'This invite is invalid or has expired';
 
@@ -28,7 +28,7 @@ export class InvitesService {
     private readonly userRepository: UserRepository,
     private readonly sessionService: SessionService,
     private readonly mailService: MailService,
-    private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
   ) {}
 
   async list(actor: User): Promise<InviteView[]> {
@@ -56,7 +56,7 @@ export class InvitesService {
       invitedById: actor.id,
       expiresAt: new Date(Date.now() + INVITE_TTL_MS),
     });
-    const link = `${this.configService.getOrThrow<string>('appUrl')}/invite/${token}`;
+    const link = `${await this.publicUrl.get()}/invite/${token}`;
     const emailSent = await this.sendEmail(dto.email, actor.name, link);
     return { invite: TeamMapper.toInvite(invite), link, emailSent };
   }

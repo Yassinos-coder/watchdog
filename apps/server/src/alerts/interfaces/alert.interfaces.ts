@@ -128,7 +128,10 @@ export interface IssueSignal {
   release: string | null;
 }
 
+export type EmailProvider = 'smtp' | 'resend';
+
 export interface SmtpSettings {
+  provider: EmailProvider;
   host: string;
   port: number;
   secure: boolean;
@@ -140,6 +143,7 @@ export interface SmtpSettings {
 export interface SmtpSettingsView {
   configured: boolean;
   source: 'database' | 'environment' | 'none';
+  provider: EmailProvider;
   host: string | null;
   port: number | null;
   secure: boolean | null;

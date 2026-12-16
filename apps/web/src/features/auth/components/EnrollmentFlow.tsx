@@ -89,7 +89,7 @@ function MethodChoice({ enabled, emailAvailable, onChoose }: MethodChoiceProps) 
       icon: Mail,
       title: 'Code by email',
       text: 'We email you a one-time code each time you sign in.',
-      disabled: emailAvailable ? undefined : 'Add SMTP settings to this server to enable email codes.',
+      disabled: emailAvailable ? undefined : 'Set up email delivery on this server to enable email codes.',
     },
   ];
 
@@ -205,6 +205,7 @@ function PasskeyStep({ onEnrolled }: { onEnrolled: (result: EnrollmentResult) =>
         aria-label="Passkey name"
       />
       <Button
+        pending={register.isPending}
         size="lg"
         disabled={register.isPending}
         onClick={() =>
@@ -214,7 +215,6 @@ function PasskeyStep({ onEnrolled }: { onEnrolled: (result: EnrollmentResult) =>
           })
         }
       >
-        {register.isPending && <Loader2 className="size-4 animate-spin" />}
         Create passkey
       </Button>
     </div>
@@ -252,11 +252,11 @@ function EmailStep({ onEnrolled }: { onEnrolled: (result: EnrollmentResult) => v
         />
       ) : (
         <Button
+          pending={send.isPending}
           size="lg"
           disabled={send.isPending}
           onClick={() => send.mutate(undefined, { onError: (error) => toast.error(error.message) })}
         >
-          {send.isPending && <Loader2 className="size-4 animate-spin" />}
           Send test code
         </Button>
       )}

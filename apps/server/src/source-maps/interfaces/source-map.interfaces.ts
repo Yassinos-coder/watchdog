@@ -14,9 +14,38 @@ export interface UploadResult {
   stored: number;
 }
 
-export interface ReleaseView {
-  id: string;
+export interface UploadedRelease {
   version: string;
-  createdAt: Date;
   sourceMapCount: number;
+  totalBytes: number;
+  uploadedAt: Date | null;
+}
+
+export interface SeenRelease {
+  version: string;
+  eventCount: number;
+  lastEventAt: Date | null;
+}
+
+export interface ReleaseStatusView extends UploadedRelease {
+  status: 'uploaded' | 'missing';
+  eventCount: number;
+  lastEventAt: Date | null;
+}
+
+export interface UploadRejection {
+  release: string | null;
+  reason: string;
+  at: Date;
+}
+
+export interface ReleaseOverview {
+  releases: ReleaseStatusView[];
+  lastRejection: UploadRejection | null;
+}
+
+export interface SourceMapFileView {
+  path: string;
+  size: number;
+  uploadedAt: Date;
 }

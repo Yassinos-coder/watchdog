@@ -11,12 +11,14 @@ import { AlertChannelRepository } from '../repositories/alert-channel.repository
 import { ChannelConfigValidator } from '../validators/channel-config.validator';
 import { CHANNEL_SENDERS } from '../alerts.tokens';
 import { TelegramChatResolver } from './telegram-chat-resolver.service';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 @Injectable()
 export class AlertChannelsService {
   constructor(
     private readonly channelRepository: AlertChannelRepository,
     private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
     private readonly telegramResolver: TelegramChatResolver,
     @Inject(CHANNEL_SENDERS) private readonly senders: ChannelSender[],
   ) {}
@@ -64,7 +66,7 @@ export class AlertChannelsService {
     RoleValidator.assertAtLeast(user.role, 'ADMIN');
     const channel = await this.require(id);
     try {
-      await this.send(channel, AlertMessageMapper.sample(this.configService.getOrThrow<string>('appUrl')));
+      await this.send(channel, AlertMessageMapper.sample(await this.publicUrl.get()));
     } catch (error) {
       throw new BadRequestException(error instanceof Error ? error.message : 'The test alert could not be sent');
     }

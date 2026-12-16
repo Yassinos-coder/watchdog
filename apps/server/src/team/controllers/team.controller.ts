@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
 import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext } from '../../auth/interfaces/auth.interfaces';
-import { UpdateMemberRoleDto } from '../dto/team.dto';
+import { updateMemberRoleSchema, type UpdateMemberRoleDto } from '../dto/team.dto';
 import type { TeamMemberView } from '../interfaces/team.interfaces';
 import { TeamService } from '../services/team.service';
 
@@ -18,7 +18,7 @@ export class TeamController {
   changeRole(
     @CurrentAuth() auth: AuthContext,
     @Param('userId', ParseUUIDPipe) userId: string,
-    @Body() dto: UpdateMemberRoleDto,
+    @Body({ schema: updateMemberRoleSchema }) dto: UpdateMemberRoleDto,
   ): Promise<TeamMemberView> {
     return this.teamService.changeRole(auth.user, userId, dto.role);
   }

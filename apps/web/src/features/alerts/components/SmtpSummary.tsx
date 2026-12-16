@@ -16,14 +16,14 @@ export function SmtpSummary({ onConfigure }: SmtpSummaryProps) {
   }
 
   const detail = smtp.configured
-    ? `${smtp.host}:${smtp.port} · ${smtp.source === 'environment' ? 'from environment variables' : 'saved here'}`
+    ? `${smtp.provider === 'resend' ? smtp.from : `${smtp.host}:${smtp.port}`} · ${smtp.source === 'environment' ? 'from environment variables' : 'saved here'}`
     : 'Not set up yet. Email alerts and email sign-in codes need it.';
 
   return (
     <section aria-labelledby="smtp-heading" className="grid grid-cols-1 gap-3">
       <div>
         <h2 id="smtp-heading" className="text-lg font-semibold">
-          Email server
+          Email delivery
         </h2>
         <p className="text-sm text-muted-foreground">Used for email channels and sign-in codes sent by email.</p>
       </div>
@@ -32,7 +32,7 @@ export function SmtpSummary({ onConfigure }: SmtpSummaryProps) {
           <Server className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium">SMTP</p>
+          <p className="font-medium">{smtp.provider === 'resend' ? 'Resend' : 'SMTP'}</p>
           <p className="truncate font-mono text-xs text-muted-foreground">{detail}</p>
         </div>
         {canManage && (

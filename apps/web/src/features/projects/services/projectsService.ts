@@ -4,7 +4,8 @@ import type {
   CreateProjectInput,
   Project,
   ProjectKey,
-  Release,
+  ReleaseOverview,
+  SourceMapFile,
 } from '../types/project.types';
 
 class ProjectsService extends BaseApiClient {
@@ -16,8 +17,12 @@ class ProjectsService extends BaseApiClient {
     return this.get(`/projects/${projectId}`);
   }
 
-  listReleases(projectId: string): Promise<Release[]> {
+  getReleases(projectId: string): Promise<ReleaseOverview> {
     return this.get(`/projects/${projectId}/releases`);
+  }
+
+  listReleaseFiles(projectId: string, version: string): Promise<SourceMapFile[]> {
+    return this.get(`/projects/${projectId}/releases/${encodeURIComponent(version)}/files`);
   }
 
   create(input: CreateProjectInput): Promise<CreatedProject> {

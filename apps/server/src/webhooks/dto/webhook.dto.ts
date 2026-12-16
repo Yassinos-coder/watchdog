@@ -1,58 +1,14 @@
-import {
-  ArrayMaxSize,
-  ArrayMinSize,
-  ArrayUnique,
-  IsArray,
-  IsBoolean,
-  IsIn,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  MaxLength,
-} from 'class-validator';
+import { z } from 'zod';
+import { requiredText, uniqueSelection } from '../../shared/validation/common.schemas';
 import { WEBHOOK_EVENT_IDS } from '../constants/webhook.constants';
 
-export class CreateWebhookDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(80)
-  name!: string;
+export const createWebhookSchema = z.strictObject({
+  name: requiredText(80),
+  url: z.string().min(1).max(500),
+  events: uniqueSelection(WEBHOOK_EVENT_IDS).min(1),
+});
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(500)
-  url!: string;
+export const updateWebhookSchema = createWebhookSchema.partial().extend({ enabled: z.boolean().optional() });
 
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(WEBHOOK_EVENT_IDS.length)
-  @ArrayUnique()
-  @IsIn(WEBHOOK_EVENT_IDS, { each: true })
-  events!: string[];
-}
-
-export class UpdateWebhookDto {
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(80)
-  name?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(500)
-  url?: string;
-
-  @IsOptional()
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayMaxSize(WEBHOOK_EVENT_IDS.length)
-  @ArrayUnique()
-  @IsIn(WEBHOOK_EVENT_IDS, { each: true })
-  events?: string[];
-
-  @IsOptional()
-  @IsBoolean()
-  enabled?: boolean;
-}
+export type CreateWebhookDto = z.infer<typeof createWebhookSchema>;
+export type UpdateWebhookDto = z.infer<typeof updateWebhookSchema>;

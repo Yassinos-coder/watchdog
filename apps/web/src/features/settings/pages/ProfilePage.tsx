@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { PasswordInput } from '@/features/auth/components/PasswordInput';
@@ -56,8 +55,7 @@ export function ProfilePage() {
             <p className="text-sm text-muted-foreground">
               Your role: <span className="font-medium text-foreground">{ROLE_LABEL[user.role]}</span>
             </p>
-            <Button type="submit" disabled={!nameChanged || updateName.isPending}>
-              {updateName.isPending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={updateName.isPending} type="submit" disabled={!nameChanged || updateName.isPending}>
               Save name
             </Button>
           </div>
@@ -93,8 +91,7 @@ export function ProfilePage() {
             </FieldRow>
           )}
           <div className="flex justify-end">
-            <Button type="submit" disabled={!emailChanged || password.length === 0 || changeEmail.isPending}>
-              {changeEmail.isPending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={changeEmail.isPending} type="submit" disabled={!emailChanged || password.length === 0 || changeEmail.isPending}>
               Change email
             </Button>
           </div>

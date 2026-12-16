@@ -14,6 +14,7 @@ import { LifecycleMessageMapper } from '../mappers/lifecycle-message.mapper';
 import { LifecycleRecordRepository } from '../repositories/lifecycle-record.repository';
 import { ProjectActivityRepository } from '../repositories/project-activity.repository';
 import { LifecycleNotifier } from './lifecycle-notifier.service';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 @Injectable()
 export class LifecycleService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -24,6 +25,7 @@ export class LifecycleService implements OnApplicationBootstrap, OnModuleDestroy
 
   constructor(
     private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
     private readonly recordRepository: LifecycleRecordRepository,
     private readonly activityRepository: ProjectActivityRepository,
     private readonly notifier: LifecycleNotifier,
@@ -57,9 +59,10 @@ export class LifecycleService implements OnApplicationBootstrap, OnModuleDestroy
         return;
       }
       await this.recordRepository.save(this.record(new Date()));
+      const url = await this.publicUrl.get();
       await Promise.all([
-        this.notifier.broadcast(LifecycleMessageMapper.stopping(this.appUrl())),
-        this.webhookDispatcher.emit('watchdog.restarting', { version: this.version(), url: this.appUrl() }),
+        this.notifier.broadcast(LifecycleMessageMapper.stopping(url)),
+        this.webhookDispatcher.emit('watchdog.restarting', { version: this.version(), url }),
       ]);
     } catch (error) {
       this.logger.error(
@@ -72,12 +75,13 @@ export class LifecycleService implements OnApplicationBootstrap, OnModuleDestroy
     try {
       const projects = await this.activityRepository.list();
       const now = new Date();
+      const appUrl = await this.publicUrl.get();
       const message = LifecycleMessageMapper.online({
         version: this.version(),
         previous,
         bootedAt: this.bootedAt,
         projects,
-        appUrl: this.appUrl(),
+        appUrl,
         now,
       });
       await Promise.all([
@@ -85,7 +89,7 @@ export class LifecycleService implements OnApplicationBootstrap, OnModuleDestroy
         this.webhookDispatcher.emit('watchdog.online', {
           version: this.version(),
           previousVersion: previous.version,
-          url: this.appUrl(),
+          url: appUrl,
           projects: projects.map((project) => ({
             name: project.name,
             lastSeen: project.lastSeen,
@@ -111,9 +115,5 @@ export class LifecycleService implements OnApplicationBootstrap, OnModuleDestroy
 
   private version(): string {
     return this.configService.getOrThrow<string>('updates.currentVersion');
-  }
-
-  private appUrl(): string {
-    return this.configService.getOrThrow<string>('appUrl');
   }
 }

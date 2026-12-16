@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authKeys } from '@/features/auth/hooks/useAuthQueries';
+import { projectKeys } from '@/features/projects/hooks/useProjectQueries';
 import type { AuthSession, AuthUser } from '@/features/auth/types/auth.types';
 import { settingsService } from '../services/settingsService';
 import type { ChangeEmailInput, ChangePasswordInput } from '../types/settings.types';
@@ -51,5 +52,17 @@ export function useRevokeOtherSessions() {
   return useMutation({
     mutationFn: () => settingsService.revokeOtherSessions(),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: settingsKeys.sessions }),
+  });
+}
+
+export function useReportAddress() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (force: boolean) => settingsService.reportAddress(force),
+    onSuccess: (instance) => {
+      queryClient.setQueryData(settingsKeys.instance, instance);
+      // DSNs and setup snippets are built from the address.
+      void queryClient.invalidateQueries({ queryKey: projectKeys.all });
+    },
   });
 }

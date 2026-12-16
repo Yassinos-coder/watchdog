@@ -1,5 +1,4 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { SeriesRepository } from '../../performance/repositories/series.repository';
 import { ProjectRepository } from '../../projects/repositories/project.repository';
@@ -15,6 +14,7 @@ import { AlertDeliveryRepository } from '../repositories/alert-delivery.reposito
 import { AlertRuleRepository, RuleWithChannels } from '../repositories/alert-rule.repository';
 import { MetricRuleValidator } from '../validators/metric-rule.validator';
 import { AlertDispatchService } from './alert-dispatch.service';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 @Injectable()
 export class MetricAlertService implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -28,7 +28,7 @@ export class MetricAlertService implements OnApplicationBootstrap, OnApplication
     private readonly dispatchService: AlertDispatchService,
     private readonly seriesRepository: SeriesRepository,
     private readonly projectRepository: ProjectRepository,
-    private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
@@ -88,7 +88,7 @@ export class MetricAlertService implements OnApplicationBootstrap, OnApplication
         projectId: project.id,
         projectName: project.name,
         environment: rule.environment,
-        appUrl: this.configService.getOrThrow<string>('appUrl'),
+        appUrl: await this.publicUrl.get(),
       },
     );
     this.eventEmitter.emit(ALERT_TRIGGERED, {

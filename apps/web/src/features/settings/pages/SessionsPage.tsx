@@ -1,4 +1,4 @@
-import { Laptop, Loader2, Smartphone } from 'lucide-react';
+import { Laptop, Smartphone } from 'lucide-react';
 import { toast } from 'sonner';
 import { ErrorState } from '@/components/ErrorState';
 import { PageHeader } from '@/components/PageHeader';
@@ -24,6 +24,7 @@ export function SessionsPage() {
         actions={
           others.length > 0 ? (
             <Button
+              pending={revokeOthers.isPending}
               variant="outline"
               disabled={revokeOthers.isPending}
               onClick={() =>
@@ -33,7 +34,6 @@ export function SessionsPage() {
                 })
               }
             >
-              {revokeOthers.isPending && <Loader2 className="size-4 animate-spin" />}
               Sign out everywhere else
             </Button>
           ) : undefined

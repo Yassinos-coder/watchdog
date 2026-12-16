@@ -93,6 +93,7 @@ export function SeriesChart({
           {axes}
           {lines.map((line, index) => (
             <Bar
+              isAnimationActive={false}
               key={line.id}
               dataKey={line.id}
               stackId="series"
@@ -106,6 +107,7 @@ export function SeriesChart({
           {axes}
           {lines.map((line) => (
             <Area
+              isAnimationActive={false}
               key={line.id}
               dataKey={line.id}
               type="monotone"

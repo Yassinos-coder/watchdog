@@ -14,16 +14,18 @@ import { CreateApiKeyDto, UpdateApiKeyDto } from '../dto/api-key.dto';
 import { ApiKeyView, CreatedApiKeyView, McpConfigView } from '../interfaces/mcp.interfaces';
 import { ApiKeyMapper } from '../mappers/api-key.mapper';
 import { ApiKeyRepository } from '../repositories/api-key.repository';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 @Injectable()
 export class ApiKeysService {
   constructor(
     private readonly keyRepository: ApiKeyRepository,
     private readonly configService: ConfigService,
+    private readonly publicUrl: PublicUrlService,
   ) {}
 
-  getConfig(): McpConfigView {
-    const appUrl = this.configService.getOrThrow<string>('appUrl');
+  async getConfig(): Promise<McpConfigView> {
+    const appUrl = await this.publicUrl.get();
     const apiPrefix = this.configService.getOrThrow<string>('apiPrefix');
     return {
       url: `${appUrl}/${apiPrefix}/mcp`,

@@ -1,4 +1,3 @@
-import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { DocsLink } from '@/components/DocsLink';
@@ -169,8 +168,7 @@ export function ChannelDialog({ open, initialType = 'SLACK', onOpenChange }: Cha
           <DocsLink path={CHANNEL_META[type].docsPath}>Setup guide for {CHANNEL_META[type].label}</DocsLink>
 
           <DialogFooter>
-            <Button type="submit" disabled={create.isPending}>
-              {create.isPending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={create.isPending} type="submit" disabled={create.isPending}>
               Add channel
             </Button>
           </DialogFooter>

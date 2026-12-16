@@ -79,6 +79,7 @@ export interface PasskeyView {
 }
 
 export interface AppUrlMismatch {
+  pinned: boolean;
   host: string;
   configuredUrl: string;
   expectedUrl: string;

@@ -1,60 +1,34 @@
-import { Transform } from 'class-transformer';
-import { IsEmail, IsIn, IsNotEmpty, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
+import { z } from 'zod';
+import { emailSchema, requiredText } from '../../shared/validation/common.schemas';
 
-const normalizeEmail = ({ value }: { value: unknown }): unknown =>
-  typeof value === 'string' ? value.trim().toLowerCase() : value;
+const code = z.string().min(1).max(32);
 
-export class SetupDto {
-  @IsString()
-  @IsNotEmpty()
-  setupToken!: string;
+export const setupSchema = z.strictObject({
+  setupToken: z.string().min(1),
+  email: emailSchema,
+  name: requiredText(100),
+  password: z.string(),
+});
 
-  @Transform(normalizeEmail)
-  @IsEmail()
-  email!: string;
+export const loginSchema = z.strictObject({
+  email: emailSchema,
+  password: z.string().min(1),
+});
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  name!: string;
+export const verifyMfaSchema = z.strictObject({
+  method: z.enum(['totp', 'recovery', 'email']),
+  code,
+});
 
-  @IsString()
-  password!: string;
-}
+export const confirmCodeSchema = z.strictObject({ code });
 
-export class LoginDto {
-  @Transform(normalizeEmail)
-  @IsEmail()
-  email!: string;
+export const passkeyResponseSchema = z.strictObject({
+  response: z.record(z.string(), z.unknown()),
+  name: z.string().max(60).optional(),
+});
 
-  @IsString()
-  @IsNotEmpty()
-  password!: string;
-}
-
-export class VerifyMfaDto {
-  @IsIn(['totp', 'recovery', 'email'])
-  method!: 'totp' | 'recovery' | 'email';
-
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(32)
-  code!: string;
-}
-
-export class ConfirmCodeDto {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(32)
-  code!: string;
-}
-
-export class PasskeyResponseDto {
-  @IsObject()
-  response!: Record<string, unknown>;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(60)
-  name?: string;
-}
+export type SetupDto = z.infer<typeof setupSchema>;
+export type LoginDto = z.infer<typeof loginSchema>;
+export type VerifyMfaDto = z.infer<typeof verifyMfaSchema>;
+export type ConfirmCodeDto = z.infer<typeof confirmCodeSchema>;
+export type PasskeyResponseDto = z.infer<typeof passkeyResponseSchema>;

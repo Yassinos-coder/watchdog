@@ -1,4 +1,4 @@
-import { KeyRound, Loader2, Mail, Smartphone, LifeBuoy } from 'lucide-react';
+import { KeyRound, Mail, Smartphone, LifeBuoy } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -135,8 +135,7 @@ function ChallengeForm({ session }: { session: AuthSession }) {
           <p className="text-sm text-muted-foreground">
             Use the passkey on this device, or a security key.
           </p>
-          <Button size="lg" onClick={signInWithPasskey} disabled={passkey.isPending}>
-            {passkey.isPending && <Loader2 className="size-4 animate-spin" />}
+          <Button pending={passkey.isPending} size="lg" onClick={signInWithPasskey} disabled={passkey.isPending}>
             Use passkey
           </Button>
         </TabsContent>
@@ -158,8 +157,7 @@ function ChallengeForm({ session }: { session: AuthSession }) {
               </Button>
             </>
           ) : (
-            <Button size="lg" onClick={sendEmailCode} disabled={sendEmail.isPending}>
-              {sendEmail.isPending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={sendEmail.isPending} size="lg" onClick={sendEmailCode} disabled={sendEmail.isPending}>
               Email me a code
             </Button>
           )}
@@ -185,8 +183,7 @@ function ChallengeForm({ session }: { session: AuthSession }) {
               className="font-mono"
               aria-label="Recovery code"
             />
-            <Button type="submit" size="lg" disabled={verify.isPending || !recovery.trim()}>
-              {verify.isPending && <Loader2 className="size-4 animate-spin" />}
+            <Button pending={verify.isPending} type="submit" size="lg" disabled={verify.isPending || !recovery.trim()}>
               Use recovery code
             </Button>
           </form>

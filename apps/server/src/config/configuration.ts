@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PublicUrlUtils } from '../public-url/utils/public-url.utils';
 
 const DEFAULT_PORT = 3000;
 const DEFAULT_API_PREFIX = 'api';
@@ -55,6 +56,12 @@ const resolveAppUrl = (): string => {
   return `http://localhost:${resolvePort()}`;
 };
 
+/** A generated provider domain in APP_URL is a default rather than a choice, so it can be superseded. */
+const isPinned = (): boolean => {
+  const explicit = process.env.APP_URL;
+  return Boolean(explicit) && !PublicUrlUtils.isProviderUrl(toOrigin(explicit as string));
+};
+
 const parseTrustProxy = (value: string | undefined): number | boolean => {
   if (!value || value === 'false') {
     return false;
@@ -81,7 +88,7 @@ export default () => {
     port: resolvePort(),
     apiPrefix: process.env.API_PREFIX || DEFAULT_API_PREFIX,
     appUrl,
-    appUrlExplicit: Boolean(process.env.APP_URL),
+    appUrlPinned: isPinned(),
     corsOrigins,
     webDistPath: process.env.WEB_DIST_PATH || undefined,
     database: {
@@ -125,8 +132,6 @@ export default () => {
     },
     webauthn: {
       rpName: 'Watchdog',
-      rpId: new URL(appUrl).hostname,
-      origins: [appUrl, ...corsOrigins],
     },
     mail: {
       host: process.env.SMTP_HOST || undefined,
@@ -135,6 +140,7 @@ export default () => {
       user: process.env.SMTP_USER || undefined,
       password: process.env.SMTP_PASSWORD || undefined,
       from: process.env.SMTP_FROM || process.env.SMTP_USER || undefined,
+      resendApiKey: process.env.RESEND_API_KEY || undefined,
     },
   };
 };

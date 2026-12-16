@@ -2,8 +2,9 @@ import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common'
 import type { Request, Response } from 'express';
 import { RateLimit } from 'nestjs-shield';
 import { AllowMfaSetup, AllowPendingMfa, Public } from '../decorators/access.decorators';
+import { BrowserOrigin } from '../decorators/browser-origin.decorator';
 import { CurrentAuth, OptionalAuth } from '../decorators/current-auth.decorator';
-import { LoginDto, SetupDto } from '../dto/auth.dto';
+import { loginSchema, type LoginDto, setupSchema, type SetupDto } from '../dto/auth.dto';
 import {
   AuthContext,
   AuthResponse,
@@ -14,6 +15,7 @@ import { AuthUserMapper } from '../mappers/auth-user.mapper';
 import { SessionMetaMapper } from '../mappers/session-meta.mapper';
 import { AuthService } from '../services/auth.service';
 import { SessionService } from '../services/session.service';
+import { PublicUrlService } from '../../public-url/services/public-url.service';
 
 const AUTH_LIMIT = { limit: 20, ttl: 60_000 };
 
@@ -22,6 +24,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly sessionService: SessionService,
+    private readonly publicUrl: PublicUrlService,
   ) {}
 
   @Public()
@@ -46,11 +49,13 @@ export class AuthController {
   @RateLimit(AUTH_LIMIT)
   @Post('setup')
   async setup(
-    @Body() dto: SetupDto,
+    @Body({ schema: setupSchema }) dto: SetupDto,
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
+    @BrowserOrigin() origin: string | null,
   ): Promise<AuthResponse> {
     const outcome = await this.authService.setup(dto, SessionMetaMapper.fromRequest(request));
+    await this.publicUrl.adopt(origin);
     this.sessionService.attach(response, outcome.session);
     return outcome.body;
   }
@@ -60,7 +65,7 @@ export class AuthController {
   @HttpCode(200)
   @Post('login')
   async login(
-    @Body() dto: LoginDto,
+    @Body({ schema: loginSchema }) dto: LoginDto,
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponse> {

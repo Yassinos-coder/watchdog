@@ -5,7 +5,7 @@ Production code is minified, so a raw stack trace points at `main.a3f9.js:1:4821
 ## Upload from your build
 
 1. Make sure your build emits source maps (`build.sourcemap: true` in Vite, `sourceMap: true` in `tsconfig.json`).
-2. Copy the **upload token** from **Project settings → Source maps**.
+2. Copy the **upload token** from the project's **Source maps** page.
 3. After the build, run:
 
 ```bash
@@ -16,6 +16,12 @@ bunx @watchdog-sdk/cli sourcemaps upload ./dist --release 1.0.0
 ```
 
 The `release` must match the `release` you pass to the SDK. Watchdog matches maps by release and file path.
+
+## Check that they arrived
+
+The **Source maps** page of a project lists every release with the maps received for it, their files and when they came in. A release that sent errors but no maps is marked as missing, and a refused upload is shown with its reason. The page refreshes on its own.
+
+Maps apply to errors received after the upload.
 
 ## Tips
 

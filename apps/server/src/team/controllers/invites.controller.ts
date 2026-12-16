@@ -17,7 +17,7 @@ import { CurrentAuth } from '../../auth/decorators/current-auth.decorator';
 import { AuthContext, AuthResponse } from '../../auth/interfaces/auth.interfaces';
 import { SessionMetaMapper } from '../../auth/mappers/session-meta.mapper';
 import { SessionService } from '../../auth/services/session.service';
-import { AcceptInviteDto, CreateInviteDto } from '../dto/team.dto';
+import { acceptInviteSchema, type AcceptInviteDto, createInviteSchema, type CreateInviteDto } from '../dto/team.dto';
 import type { CreatedInviteView, InvitePreview, InviteView } from '../interfaces/team.interfaces';
 import { InvitesService } from '../services/invites.service';
 
@@ -43,7 +43,7 @@ export class InvitesController {
   }
 
   @Post()
-  create(@CurrentAuth() auth: AuthContext, @Body() dto: CreateInviteDto): Promise<CreatedInviteView> {
+  create(@CurrentAuth() auth: AuthContext, @Body({ schema: createInviteSchema }) dto: CreateInviteDto): Promise<CreatedInviteView> {
     return this.invitesService.create(auth.user, dto);
   }
 
@@ -52,7 +52,7 @@ export class InvitesController {
   @HttpCode(200)
   @Post('accept')
   async accept(
-    @Body() dto: AcceptInviteDto,
+    @Body({ schema: acceptInviteSchema }) dto: AcceptInviteDto,
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AuthResponse> {

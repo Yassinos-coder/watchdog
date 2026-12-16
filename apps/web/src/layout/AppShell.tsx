@@ -2,6 +2,7 @@ import {
   BellRing,
   Bug,
   ChartLine,
+  FileCode2,
   FolderKanban,
   Gauge,
   LayoutDashboard,
@@ -14,39 +15,51 @@ import {
   UserCog,
   Video,
 } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { Logo } from '@/components/Logo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useCanManage } from '@/features/alerts/hooks/useCanManage';
 import { useLogout } from '@/features/auth/hooks/useAuthMutations';
 import { useAuthSession } from '@/features/auth/hooks/useAuthQueries';
 import { useDashboardPrefetch } from '@/features/performance/hooks/useDashboardPrefetch';
 import { DashboardCache } from '@/features/performance/utils/dashboardCache';
+import { CreateProjectDialog } from '@/features/projects/components/CreateProjectDialog';
+import { useAddressSync } from '@/features/settings/hooks/useAddressSync';
 import { useUpdateNotice } from '@/features/updates/hooks/useUpdateNotice';
 import { useProjects } from '@/features/projects/hooks/useProjectQueries';
+import { ProjectSwitcher } from '@/layout/ProjectSwitcher';
 import { cn } from '@/lib/utils';
 import { useSidebarStore } from '@/store/sidebarStore';
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [creatingProject, setCreatingProject] = useState(false);
   const collapsed = useSidebarStore((state) => state.collapsed);
   const toggle = useSidebarStore((state) => state.toggle);
   useUpdateNotice();
   useDashboardPrefetch();
+  useAddressSync();
+
+  // Lives here so that closing the mobile menu does not unmount it.
+  const startProject = (): void => {
+    setMenuOpen(false);
+    setCreatingProject(true);
+  };
 
   return (
     <div
       className={cn(
-        'min-h-dvh lg:grid lg:transition-[grid-template-columns] lg:duration-200',
+        'min-h-dvh lg:grid',
         collapsed ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[17rem_minmax(0,1fr)]',
       )}
     >
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden border-r bg-card/50 lg:flex">
-        <SidebarContent collapsed={collapsed} onToggle={toggle} />
+        <SidebarContent collapsed={collapsed} onToggle={toggle} onCreateProject={startProject} />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -65,15 +78,19 @@ export function AppShell() {
                 <SheetTitle>Menu</SheetTitle>
                 <SheetDescription>Navigate Watchdog</SheetDescription>
               </SheetHeader>
-              <SidebarContent collapsed={false} onNavigate={() => setMenuOpen(false)} />
+              <SidebarContent collapsed={false} onNavigate={() => setMenuOpen(false)} onCreateProject={startProject} />
             </SheetContent>
           </Sheet>
         </header>
 
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
-          <Outlet />
+          {/* Navigation is a transition, so this placeholder only shows on the first load of a page. */}
+          <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
+      <CreateProjectDialog open={creatingProject} onOpenChange={setCreatingProject} />
     </div>
   );
 }
@@ -82,9 +99,11 @@ interface SidebarContentProps {
   collapsed: boolean;
   onNavigate?: () => void;
   onToggle?: () => void;
+  onCreateProject: () => void;
 }
 
-function SidebarContent({ collapsed, onNavigate, onToggle }: SidebarContentProps) {
+function SidebarContent({ collapsed, onNavigate, onToggle, onCreateProject }: SidebarContentProps) {
+  const canManage = useCanManage();
   const navigate = useNavigate();
   const projectMatch = useMatch('/projects/:projectId/*');
   const projectId = projectMatch?.params.projectId;
@@ -100,6 +119,7 @@ function SidebarContent({ collapsed, onNavigate, onToggle }: SidebarContentProps
         { to: `/projects/${projectId}/dashboards`, label: 'Dashboards', icon: ChartLine, end: false },
         { to: `/projects/${projectId}/replays`, label: 'Replays', icon: Video, end: false },
         { to: `/projects/${projectId}/alerts`, label: 'Alerts', icon: BellRing, end: false },
+        { to: `/projects/${projectId}/source-maps`, label: 'Source maps', icon: FileCode2, end: false },
         { to: `/projects/${projectId}/settings`, label: 'Project settings', icon: Settings2, end: false },
       ]
     : [];
@@ -142,28 +162,27 @@ function SidebarContent({ collapsed, onNavigate, onToggle }: SidebarContentProps
         )}
       </div>
 
-      {!collapsed && projects && projects.length > 0 && (
-        <div className="px-3 pb-2">
-          <Select
-            value={projectId ?? ''}
-            onValueChange={(value) => {
-              navigate(`/projects/${value}`);
+      <div className={cn('pb-2', collapsed ? 'flex justify-center px-2' : 'px-3')}>
+        {projects ? (
+          <ProjectSwitcher
+            projects={projects}
+            currentId={projectId}
+            collapsed={collapsed}
+            onSelect={(id) => {
+              navigate(`/projects/${id}`);
               onNavigate?.();
             }}
-          >
-            <SelectTrigger className="w-full" aria-label="Switch project">
-              <SelectValue placeholder="Choose a project" />
-            </SelectTrigger>
-            <SelectContent>
-              {projects.map((project) => (
-                <SelectItem key={project.id} value={project.id}>
-                  {project.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
+            onShowAll={() => {
+              navigate('/projects');
+              onNavigate?.();
+            }}
+            onCreate={canManage ? onCreateProject : undefined}
+          />
+        ) : (
+          // Holds the row so the navigation does not jump when projects arrive.
+          <Skeleton className={cn('h-9', collapsed ? 'w-9' : 'w-full')} />
+        )}
+      </div>
 
       <nav aria-label="Main" className={cn('flex-1 overflow-y-auto py-2', collapsed ? 'px-2' : 'px-3')}>
         <ul className="grid gap-0.5">

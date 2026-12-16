@@ -16,13 +16,13 @@ const BLURB: Record<IntegrationChoice, string> = {
   DISCORD: 'Post alerts to a Discord channel.',
   TELEGRAM: 'Message a chat, group or channel through your own bot.',
   EMAIL: 'Email alerts to the addresses you choose.',
-  SMTP: 'The mail server Watchdog sends email through, for email alerts and sign-in codes.',
+  SMTP: 'How Watchdog sends email (SMTP server or Resend), for email alerts and sign-in codes.',
 };
 
 export function IntegrationPicker({ open, onOpenChange, onChoose }: IntegrationPickerProps) {
   const options: { id: IntegrationChoice; label: string; icon: typeof Server }[] = [
     ...CHANNEL_TYPES.map((type) => ({ id: type, label: CHANNEL_META[type].label, icon: CHANNEL_META[type].icon })),
-    { id: 'SMTP', label: 'SMTP', icon: Server },
+    { id: 'SMTP', label: 'Email delivery', icon: Server },
   ];
 
   return (

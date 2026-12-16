@@ -10,6 +10,6 @@ export function useSessions() {
   return useQuery({ queryKey: settingsKeys.sessions, queryFn: () => settingsService.listSessions() });
 }
 
-export function useInstance() {
-  return useQuery({ queryKey: settingsKeys.instance, queryFn: () => settingsService.getInstance() });
+export function useInstance(enabled = true) {
+  return useQuery({ queryKey: settingsKeys.instance, queryFn: () => settingsService.getInstance(), enabled });
 }
