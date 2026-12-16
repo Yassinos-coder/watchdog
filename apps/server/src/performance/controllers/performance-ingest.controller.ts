@@ -2,9 +2,9 @@ import { Body, Controller, Headers, HttpCode, Param, ParseUUIDPipe, Post, Query 
 import { RateLimit } from 'nestjs-shield';
 import { Public } from '../../auth/decorators/access.decorators';
 import { PerformanceIngestService } from '../services/performance-ingest.service';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
 const IP_LIMIT_PER_MINUTE = 3_000;
-const MINUTE_MS = 60_000;
 
 @Public()
 @Controller('ingest/v1')
@@ -13,7 +13,7 @@ export class PerformanceIngestController {
 
   @Post(':projectId/transactions')
   @HttpCode(202)
-  @RateLimit({ limit: IP_LIMIT_PER_MINUTE, ttl: MINUTE_MS })
+  @RateLimit(RateLimitUtils.perMinute('ingest', IP_LIMIT_PER_MINUTE))
   acceptTransaction(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Headers('x-watchdog-key') headerKey: string | undefined,
@@ -25,7 +25,7 @@ export class PerformanceIngestController {
 
   @Post(':projectId/metrics')
   @HttpCode(202)
-  @RateLimit({ limit: IP_LIMIT_PER_MINUTE, ttl: MINUTE_MS })
+  @RateLimit(RateLimitUtils.perMinute('ingest', IP_LIMIT_PER_MINUTE))
   acceptMetrics(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Headers('x-watchdog-key') headerKey: string | undefined,

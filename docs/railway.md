@@ -61,7 +61,19 @@ Set `LOG_LEVEL=debug` to also see startup wiring and health checks.
 
 ## Blocked by the shield (temporary IP ban)
 
-Watchdog uses [nestjs-shield](https://github.com/Yassinos-coder/nestjs-shield) to rate limit requests. An address that keeps being rejected (default: 10 rejections within a minute) is blocked for 5 minutes, and the block doubles on every repeat, up to a day. That can include your own address, for example after a burst of failed requests from a broken script or a misconfigured proxy. While blocked, the app shows "Access temporarily blocked" with the time left.
+Watchdog uses [nestjs-shield](https://github.com/Yassinos-coder/nestjs-shield) to rate limit requests. Each address may make 600 requests a minute (`SHIELD_LIMIT` changes it). Sign-in is much tighter and counted separately, so other traffic never adds attempts:
+
+| Requests | Per address, per minute |
+| --- | --- |
+| Sign in and first setup | 20 |
+| Second step (MFA) | 30 |
+| Google or GitHub sign-in | 30 |
+| Invite links | 20 |
+| Changing your email or password | 20 |
+
+SDKs, source map uploads and MCP clients have their own, higher limits.
+
+An address that keeps being rejected (default: 10 rejections within a minute) is blocked for 5 minutes, and the block doubles on every repeat, up to a day. That can include your own address, for example after a burst of failed requests from a broken script or a misconfigured proxy. While blocked, the app shows "Access temporarily blocked" with the time left.
 
 Behind Railway, set `TRUST_PROXY=1` (the template does). Without it every visitor shares the proxy address and one bad client blocks everyone.
 

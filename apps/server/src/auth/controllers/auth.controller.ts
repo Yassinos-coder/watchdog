@@ -16,8 +16,9 @@ import { SessionMetaMapper } from '../mappers/session-meta.mapper';
 import { AuthService } from '../services/auth.service';
 import { SessionService } from '../services/session.service';
 import { PublicUrlService } from '../../public-url/services/public-url.service';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
-const AUTH_LIMIT = { limit: 20, ttl: 60_000 };
+const AUTH_LIMIT = RateLimitUtils.perMinute('sign-in', 20);
 
 @Controller('auth')
 export class AuthController {

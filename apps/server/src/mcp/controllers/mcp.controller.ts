@@ -2,10 +2,11 @@ import { Body, Controller, Delete, Get, Headers, HttpCode, MethodNotAllowedExcep
 import type { Response } from 'express';
 import { RateLimit } from 'nestjs-shield';
 import { Public } from '../../auth/decorators/access.decorators';
-import { MCP_RATE_LIMIT_PER_MINUTE, MINUTE_MS } from '../constants/mcp.constants';
+import { MCP_RATE_LIMIT_PER_MINUTE } from '../constants/mcp.constants';
 import { JsonRpcResponse } from '../interfaces/mcp.interfaces';
 import { McpAuthService } from '../services/mcp-auth.service';
 import { McpProtocolService } from '../services/mcp-protocol.service';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
 @Public()
 @Controller('mcp')
@@ -17,7 +18,7 @@ export class McpController {
 
   @Post()
   @HttpCode(200)
-  @RateLimit({ limit: MCP_RATE_LIMIT_PER_MINUTE, ttl: MINUTE_MS })
+  @RateLimit(RateLimitUtils.perMinute('mcp', MCP_RATE_LIMIT_PER_MINUTE))
   async handle(
     @Headers('authorization') authorization: string | undefined,
     @Body() body: unknown,

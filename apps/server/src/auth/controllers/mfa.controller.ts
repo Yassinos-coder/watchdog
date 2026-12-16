@@ -31,8 +31,9 @@ import {
 import { MfaService } from '../services/mfa.service';
 import { SecurityService } from '../services/security.service';
 import { SessionService } from '../services/session.service';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
-const MFA_LIMIT = { limit: 30, ttl: 60_000 };
+const MFA_LIMIT = RateLimitUtils.perMinute('mfa', 30);
 
 @RateLimit(MFA_LIMIT)
 @Controller('auth/mfa')

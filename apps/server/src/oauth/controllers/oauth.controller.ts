@@ -9,8 +9,9 @@ import { OAUTH_STATE_COOKIE, OAUTH_STATE_TTL_MS } from '../constants/oauth.const
 import type { OAuthProviderView } from '../interfaces/oauth.interfaces';
 import { OAuthService } from '../services/oauth.service';
 import { OAuthValidator } from '../validators/oauth.validator';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
-const OAUTH_LIMIT = { limit: 30, ttl: 60_000 };
+const OAUTH_LIMIT = RateLimitUtils.perMinute('oauth', 30);
 const FAILURE_PATH = '/login?oauth=failed';
 
 @Public()

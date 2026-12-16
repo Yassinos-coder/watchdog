@@ -20,8 +20,9 @@ import { SessionService } from '../../auth/services/session.service';
 import { acceptInviteSchema, type AcceptInviteDto, createInviteSchema, type CreateInviteDto } from '../dto/team.dto';
 import type { CreatedInviteView, InvitePreview, InviteView } from '../interfaces/team.interfaces';
 import { InvitesService } from '../services/invites.service';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
-const INVITE_LIMIT = { limit: 20, ttl: 60_000 };
+const INVITE_LIMIT = RateLimitUtils.perMinute('invite', 20);
 
 @Controller('invites')
 export class InvitesController {

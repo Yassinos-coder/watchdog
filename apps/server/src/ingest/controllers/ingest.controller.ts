@@ -11,9 +11,9 @@ import {
 import { RateLimit } from 'nestjs-shield';
 import { Public } from '../../auth/decorators/access.decorators';
 import { IngestService } from '../services/ingest.service';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
 const IP_LIMIT_PER_MINUTE = 3_000;
-const MINUTE_MS = 60_000;
 
 @Public()
 @Controller('ingest/v1')
@@ -22,7 +22,7 @@ export class IngestController {
 
   @Post(':projectId/events')
   @HttpCode(202)
-  @RateLimit({ limit: IP_LIMIT_PER_MINUTE, ttl: MINUTE_MS })
+  @RateLimit(RateLimitUtils.perMinute('ingest', IP_LIMIT_PER_MINUTE))
   async accept(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @Headers('x-watchdog-key') headerKey: string | undefined,

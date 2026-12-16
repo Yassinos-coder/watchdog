@@ -18,6 +18,7 @@ import {
   UploadResult,
 } from '../interfaces/source-map.interfaces';
 import { SourceMapsService } from '../services/source-maps.service';
+import { RateLimitUtils } from '../../shared/http/rate-limit.utils';
 
 const MAX_FILES_PER_REQUEST = 50;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -40,7 +41,7 @@ export class SourceMapsController {
   }
 
   @Public()
-  @RateLimit({ limit: 120, ttl: 60_000 })
+  @RateLimit(RateLimitUtils.perMinute('source-maps', 120))
   @Post(':version/sourcemaps')
   @UseInterceptors(
     FilesInterceptor('files', MAX_FILES_PER_REQUEST, {
