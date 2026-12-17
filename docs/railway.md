@@ -28,6 +28,12 @@ Back up `WATCHDOG_SECRET_KEY`. Stored alert credentials cannot be decrypted with
 3. Set `WATCHDOG_SECRET_KEY` to a random value of at least 32 characters (`openssl rand -hex 32`) and `TRUST_PROXY` to `1`.
 4. Under the service's **Networking** tab, choose **Generate domain**.
 
+## Optional Redis
+
+Watchdog runs with PostgreSQL alone. To share HTTP rate limits, per-project ingest quotas and update checks across replicas, add a Redis service and set `REDIS_URL` on **Watchdog** to `${{Redis.REDIS_URL}}`. Replace `Redis` with your service name if it differs. Deploy the variable change. No other flag is needed.
+
+Each replica uses local limits and a local update cache if Redis is unreachable. Sessions stay in PostgreSQL. Remove the variable and redeploy to switch back to local limits.
+
 ## Moving to a custom domain
 
 Until you set `APP_URL` yourself, Watchdog follows the domain you use. Open the dashboard on your own domain as an administrator and it becomes the address in every DSN, invite link, alert and passkey. Opening the generated Railway domain again does not undo that. **Settings, General** shows the current address and lets you switch it by hand.
@@ -80,7 +86,7 @@ Behind Railway, set `TRUST_PROXY=1` (the template does). Without it every visito
 To recover:
 
 - **Wait.** The message says how long. The block ends by itself.
-- **Restart the service** on Railway. Blocks are held in memory, so a restart clears them. If `REDIS_URL` is set, blocks are stored there and survive restarts: restart or clear Redis instead.
+- **Restart the service** on Railway. Blocks are held in memory, so a restart clears them. If `REDIS_URL` is set, blocks are stored there and survive restarts: wait for the block to expire.
 - **Use the shield dashboard.** Set `SHIELD_DASH=true`, `SHIELD_ADMIN_USER` and `SHIELD_ADMIN_PASSWORD`, redeploy, and open `/api/shield/admin`. It lists blocked addresses and lets you lift them. The dashboard is exempt from the shield, so it stays reachable. Turn it off again when you are done.
 
 To tune it, set `SHIELD_AUTOBAN_THRESHOLD`, `SHIELD_AUTOBAN_WINDOW` and `SHIELD_AUTOBAN_DURATION` (milliseconds), or list trusted addresses in `SHIELD_WHITELIST` (comma-separated IPs or CIDR ranges, for example `203.0.113.7,198.51.100.0/24`). Whitelisted addresses skip every check, so only list addresses you control.

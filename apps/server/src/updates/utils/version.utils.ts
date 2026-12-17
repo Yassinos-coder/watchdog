@@ -1,6 +1,10 @@
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
 
 export class VersionUtils {
+  static isVersion(value: unknown): value is string {
+    return typeof value === 'string' && VERSION_PATTERN.test(value);
+  }
+
   static isNewer(candidate: string, current: string): boolean {
     const next = VersionUtils.parse(candidate);
     const now = VersionUtils.parse(current);

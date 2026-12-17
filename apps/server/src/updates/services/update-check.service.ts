@@ -1,3 +1,4 @@
+import { RedisService } from '../../redis/redis.service';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -10,13 +11,18 @@ import {
 import type { UpdateStatus, UpdatesConfig } from '../interfaces/update.interfaces';
 import { VersionUtils } from '../utils/version.utils';
 
+const LATEST_KEY = 'app:watchdog:updates:latest';
+
 @Injectable()
 export class UpdateCheckService {
   private readonly logger = new Logger(UpdateCheckService.name);
   private readonly config: UpdatesConfig;
   private cached: { latest: string | null; expiresAt: number } | null = null;
 
-  constructor(configService: ConfigService) {
+  constructor(
+    configService: ConfigService,
+    private readonly redis: RedisService,
+  ) {
     this.config = configService.getOrThrow<UpdatesConfig>('updates');
   }
 
@@ -28,7 +34,11 @@ export class UpdateCheckService {
     return this.status(true, currentVersion, await this.latestVersion());
   }
 
-  private status(checkEnabled: boolean, currentVersion: string, latest: string | null): UpdateStatus {
+  private status(
+    checkEnabled: boolean,
+    currentVersion: string,
+    latest: string | null,
+  ): UpdateStatus {
     return {
       checkEnabled,
       currentVersion,
@@ -42,9 +52,21 @@ export class UpdateCheckService {
     if (this.cached && this.cached.expiresAt > Date.now()) {
       return this.cached.latest;
     }
+    const shared = await this.redis.run('updates', (client) => client.get(LATEST_KEY));
+    if (shared === '') {
+      return null;
+    }
+    if (VersionUtils.isVersion(shared)) {
+      return shared;
+    }
     const latest = await this.fetchLatest();
     const ttl = latest ? SUCCESS_CACHE_MS : FAILURE_CACHE_MS;
     this.cached = { latest, expiresAt: Date.now() + ttl };
+    await this.redis.run('updates', (client) =>
+      latest
+        ? client.set(LATEST_KEY, latest, 'PX', ttl)
+        : client.set(LATEST_KEY, '', 'PX', ttl, 'NX'),
+    );
     return latest;
   }
 
@@ -58,9 +80,11 @@ export class UpdateCheckService {
         return null;
       }
       const body = (await response.json()) as { version?: unknown };
-      return typeof body.version === 'string' ? body.version : null;
+      return VersionUtils.isVersion(body.version) ? body.version : null;
     } catch (error) {
-      this.logger.debug(`Update check failed: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.debug(
+        `Update check failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
       return null;
     }
   }
