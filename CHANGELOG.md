@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-12-17
+
+### Added
+- Copy an issue as Markdown with all retained events, stack traces, breadcrumbs and captured context. Watchdog masks common credential fields before copying.
+- A project can be created straight from the project dropdown.
+- The public address follows the domain the dashboard is opened on, so a custom domain works without changing `APP_URL`. Setting `APP_URL` to your own domain still fixes it.
+- Email can be sent through Resend over HTTPS, for hosts that block SMTP, and a failed send says why and what to try.
+- Servers configured with REDIS_URL now share update checks across replicas and restarts. Without Redis, each server continues to cache checks locally.
+- A Source maps page shows the releases received, their files, releases still missing maps and why an upload was refused. `GET /api/projects/:id/releases` now returns `{ releases, lastRejection }`.
+- Production logs are one JSON object per line, with an `event` name and request ids, and without startup noise.
+
+### Fixed
+- Faster, steadier interface: press feedback, shorter transitions, no animation for keyboard actions, pointer cursors, and phone and reduced-motion fixes.
+- Invite tokens are redacted from request logs, a failed sign-in code no longer reveals the email setup, and a rejected upload token no longer puts the caller's release name on the dashboard.
+- The server answers 404 for missing files and hidden paths such as `/.env` instead of returning the dashboard page.
+- The dashboard no longer loads blank when the server is reached over plain HTTP.
+- Source maps uploaded again for the same release are used straight away, without a restart.
+- The general rate limit is 600 requests a minute per address instead of 60, so ordinary use of the dashboard no longer gets an address blocked. Sign-in routes have their own counters, so other traffic can no longer add to the attempts they allow.
+- Dashboard pages load on demand, which makes the first download about a third of its previous size.
+- API requests are validated with Zod. Errors read `field: reason`, and names made only of spaces are rejected.
+
 ## [0.12.4] - 2026-11-30
 
 ### Changed
