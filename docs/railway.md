@@ -30,7 +30,15 @@ Back up `WATCHDOG_SECRET_KEY`. Stored alert credentials cannot be decrypted with
 
 ## Optional Redis
 
-Watchdog runs with PostgreSQL alone. To share HTTP rate limits, per-project ingest quotas and update checks across replicas, add a Redis service and set `REDIS_URL` on **Watchdog** to `${{Redis.REDIS_URL}}`. Replace `Redis` with your service name if it differs. Deploy the variable change. No other flag is needed.
+Watchdog runs with PostgreSQL alone. To share HTTP rate limits, per-project ingest quotas and update checks across replicas, add a Redis service. In **Watchdog → Variables → RAW Editor**, add this line.
+
+::: v-pre
+```env
+REDIS_URL=${{Redis.REDIS_URL}}
+```
+:::
+
+Replace `Redis` with your service name if it differs. Deploy the variable change. No other flag is needed.
 
 Each replica uses local limits and a local update cache if Redis is unreachable. Sessions stay in PostgreSQL. Remove the variable and redeploy to switch back to local limits.
 

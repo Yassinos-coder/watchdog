@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { currentVersion, readJson, ROOT, SCOPE, SDK_PACKAGES } from './lib/versions.mjs';
 
 const DRY_RUN = process.env.DRY_RUN === '1';
 const ENABLED = process.env.NPM_PUBLISH_ENABLED === 'true' || DRY_RUN;
+const output = process.env.CHANGESETS_OUTPUT;
+if (output) writeFileSync(output, '');
 
 const run = (command, args, options = {}) =>
   execFileSync(command, args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...options });
@@ -60,6 +62,10 @@ for (const name of SDK_PACKAGES) {
     continue;
   }
   execFileSync('npm', args, { cwd: ROOT, stdio: 'inherit' });
+  if (output) {
+    const event = { type: 'git-tag', tag: `v${version}`, packageName };
+    appendFileSync(output, JSON.stringify(event) + '\n');
+  }
   console.log(`New tag: ${packageName}@${version}`);
 }
 
