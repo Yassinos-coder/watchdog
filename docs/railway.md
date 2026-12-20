@@ -89,7 +89,7 @@ SDKs, source map uploads and MCP clients have their own, higher limits.
 
 An address that keeps being rejected (default: 10 rejections within a minute) is blocked for 5 minutes, and the block doubles on every repeat, up to a day. That can include your own address, for example after a burst of failed requests from a broken script or a misconfigured proxy. While blocked, the app shows "Access temporarily blocked" with the time left.
 
-Behind Railway, set `TRUST_PROXY=1` (the template does). Without it every visitor shares the proxy address and one bad client blocks everyone.
+Behind Railway, set `TRUST_PROXY=1` (the template does). Without it every visitor shares the proxy address and one bad client blocks everyone. If your domain is proxied through Cloudflare there are two hops, so set `TRUST_PROXY=2`; Watchdog then reads the visitor's address from Cloudflare's header.
 
 To recover:
 

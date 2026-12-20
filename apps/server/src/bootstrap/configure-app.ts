@@ -6,6 +6,7 @@ import type { Express } from 'express';
 import helmet from 'helmet';
 import { CorsOptionsFactory } from '../config/factories/cors-options.factory';
 import { INGEST_BODY_LIMIT } from '../ingest/constants/ingest.constants';
+import { cloudflareClientIp } from '../shared/http/cloudflare-client-ip.middleware';
 import { noStore } from '../shared/http/no-store.middleware';
 import { requestLogger } from '../shared/http/request-logger.middleware';
 
@@ -17,6 +18,7 @@ export function configureApp(app: INestApplication): void {
   express.disable('x-powered-by');
   express.set('trust proxy', configService.getOrThrow<number | boolean>('security.trustProxy'));
 
+  app.use(cloudflareClientIp);
   app.use(requestLogger);
   app.use(json({ limit: INGEST_BODY_LIMIT, type: ['application/json', 'text/plain'] }));
   app.use(urlencoded({ extended: true }));

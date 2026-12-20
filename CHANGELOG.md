@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Behind a proxied Cloudflare domain, rate limits and bans now apply to the visitor's own address instead of a Cloudflare address shared by many people.
+- A burst of rejected requests now blocks an address once, for 5 minutes, and repeat blocks stop at a day as documented. One burst could block an address for thousands of years.
+
 ## [0.13.0] - 2026-12-17
 
 ### Added
