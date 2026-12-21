@@ -55,7 +55,7 @@
     "clean": "rimraf dist .turbo"
   },
   "devDependencies": {
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
