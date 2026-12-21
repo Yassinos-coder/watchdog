@@ -10,7 +10,6 @@ Error tracking, performance tracing and session replay in one container plus Pos
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/watch-dog?referralCode=TMZSr0&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
 [![npm](https://img.shields.io/npm/v/@watchdog-sdk/core?label=npm&color=cb3837)](https://www.npmjs.com/package/@watchdog-sdk/core)
-[![CI](https://github.com/Yassinos-coder/watchdog/actions/workflows/ci.yml/badge.svg)](https://github.com/Yassinos-coder/watchdog/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [Documentation](https://yassinos-coder.github.io/watchdog/) · [Watchdog vs Sentry](https://yassinos-coder.github.io/watchdog/sentry-alternative) · [Changelog](CHANGELOG.md)

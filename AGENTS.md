@@ -22,8 +22,7 @@ Setup, commands and the contribution flow are in [CONTRIBUTING.md](CONTRIBUTING.
 
 ## Releases (important)
 
-- Releases are automated with Changesets (`.changeset/`, `scripts/`, `.github/workflows/release.yml`). A change that alters a published package needs a changeset; the Release PR bumps versions, and merging publishes to npm with provenance, tags `vX.Y.Z`, creates the GitHub release and pushes the GHCR image. All packages share one version.
-- Publishing is gated by the repo variable `NPM_PUBLISH_ENABLED`. A push to `main` with a new version publishes automatically, so tooling-only changes must not touch package versions.
+- No GitHub Actions (removed 2026-12-21; do not add it back). A push releases nothing. Releases are by hand and only when the user asks: see "Releasing" in `CONTRIBUTING.md`. A change that alters a published package needs a changeset. All packages share one version.
 - Auth: email + password with forced MFA (TOTP, passkey, email code), recovery codes, `SETUP_TOKEN`. Alerts go to Slack/Discord webhooks, Telegram and SMTP email; webhook hosts are allowlisted.
 - Must stay portable (Railway and other hosts): `PORT`, `DATABASE_URL`, `APP_URL` auto-detect, migrate on boot. `railway.json` is a published template artifact; do not remove it.
 

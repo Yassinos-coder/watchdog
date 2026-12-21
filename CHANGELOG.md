@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- GitHub Actions workflows. Checks, deploys and publishing are now run by hand.
+
 ### Fixed
 - Behind a proxied Cloudflare domain, rate limits and bans now apply to the visitor's own address instead of a Cloudflare address shared by many people.
 - A burst of rejected requests now blocks an address once, for 5 minutes, and repeat blocks stop at a day as documented. One burst could block an address for thousands of years.

@@ -59,26 +59,19 @@ Useful commands:
 ## Pull requests
 
 - Branch from `main` and keep the change focused.
-- Add or update tests; CI runs typecheck, build, unit tests, integration tests and a Docker build.
+- Add or update tests; run typecheck, build, unit tests, integration tests and a Docker build before you open the pull request.
 - Database changes need a Prisma migration.
 - Fill in the pull request template, and add screenshots (including a mobile width) for UI changes.
 - A code-owner review is required to merge.
 
 ## Releasing
 
-Releases are automatic. All packages and the Docker image share one version.
+Releases are done by hand. All packages and the Docker image share one version.
 
 1. **Describe your change.** When it affects people who use Watchdog, run `bunx changeset`, choose patch, minor or major, and write one sentence. Commit the generated file in `.changeset/` with your change.
-2. **Push to `main`.** The **Release** workflow opens (or updates) a pull request called "Release" that bumps every version, updates `CHANGELOG.md` and syncs the version numbers in the code.
-3. **Merge the Release pull request.** The workflow then builds, tests and verifies the packages, publishes `@watchdog-sdk/core`, `browser`, `node`, `react` and `cli` to npm with provenance, tags `vX.Y.Z`, creates a GitHub release and pushes the Docker image to GHCR.
-
-You can also bump the versions in every `package.json` yourself and push to `main`. Any version that is not on npm yet is published, and versions that already exist are skipped, so a failed run can simply be re-run.
-
-Set up once by a maintainer:
-
-- Repository secret `NPM_TOKEN`: an npm automation token (or a granular token with write access to the `@watchdog-sdk` scope that can bypass two-factor authentication).
-- Repository variable `NPM_PUBLISH_ENABLED` set to `true`. Until then the workflow prepares releases but does not publish.
-- Settings → Actions → General → Workflow permissions: allow Actions to create pull requests.
+2. **Bump the versions.** Run `bun run version-packages`, then commit and push.
+3. **Publish.** Sign in with `npm login` and `gh auth login`, then run `NPM_PUBLISH_ENABLED=true bun run release`. It builds, tests and verifies the packages, publishes them to npm, tags `vX.Y.Z` and creates the GitHub release.
+4. **Docker image.** `docker buildx build -f docker/Dockerfile --platform linux/amd64,linux/arm64 -t ghcr.io/yassinos-coder/watchdog:X.Y.Z -t ghcr.io/yassinos-coder/watchdog:latest --push .`
 
 Check what a release would do without publishing: `DRY_RUN=1 bun run release`.
 

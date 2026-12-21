@@ -31,7 +31,7 @@ if (pending.length === 0) {
 if (!ENABLED) {
   console.log(
     `Version ${version} is not on npm yet, but publishing is switched off. ` +
-      'Set the repository variable NPM_PUBLISH_ENABLED to "true" to publish automatically.',
+      'Run it with NPM_PUBLISH_ENABLED=true to publish.',
   );
   process.exit(0);
 }
@@ -56,7 +56,7 @@ for (const name of SDK_PACKAGES) {
   const directory = join(ROOT, 'packages', name);
   execFileSync('bun', ['pm', 'pack', '--destination', packs], { cwd: directory, stdio: 'inherit' });
   const tarball = readdirSync(packs).find((file) => file.startsWith(`watchdog-sdk-${name}-`));
-  const args = ['publish', join(packs, tarball), '--access', 'public', '--provenance'];
+  const args = ['publish', join(packs, tarball), '--access', 'public'];
   if (DRY_RUN) {
     console.log(`[dry run] npm ${args.join(' ')}`);
     continue;
