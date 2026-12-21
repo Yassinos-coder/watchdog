@@ -182,6 +182,10 @@ NestJS + Prisma + PostgreSQL, React + Vite + Tailwind, Bun workspaces + Turborep
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get a development environment running.
 
+## Author
+
+Built by [Yassine Castro](https://yassinecastro.com), Full Stack Engineer. Read the [case study](https://yassinecastro.com/projects/watchdog/).
+
 ## License
 
 [MIT](LICENSE)
