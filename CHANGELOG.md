@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated the API to nestjs-shield 2.0.0. Rate-limit responses no longer trigger automatic bans by default. IPv6 limits and bans cover a /64.
+
 - Author and website link in the README.
 
 ### Removed
